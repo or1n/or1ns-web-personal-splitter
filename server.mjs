@@ -1,4 +1,4 @@
-// Wie Betaalt Wat: local server. Serves the page and keeps one JSON file in %LOCALAPPDATA%\PersonalSuite\splitter (optional copy to the server folder).
+// Reiskas: local server. Serves the page and keeps one JSON file in %LOCALAPPDATA%\PersonalSuite\reiskas (optional copy to the server folder).
 import { createServer } from "node:http";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,11 +10,11 @@ import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
-const DATA = userDataDir({ suite: "PersonalSuite", app: "splitter" });
-const STORE = { suite: "PersonalSuite", app: "splitter", dir: DATA }; startMirror(STORE);
-const FILE = join(DATA, "splitter.json"), BACKUPS = join(DATA, "backups");
+const DATA = userDataDir({ suite: "PersonalSuite", app: "reiskas" });
+const STORE = { suite: "PersonalSuite", app: "reiskas", dir: DATA }; startMirror(STORE);
+const FILE = join(DATA, "reiskas.json"), BACKUPS = join(DATA, "backups");
 const PORT = Number(process.env.PORT) || 8773;
-const HEADER = "x-splitter-app";
+const HEADER = "x-reiskas-app";
 const EMPTY = () => ({ v: 1, saved: null, base: "EUR", rates: {}, events: [] });
 
 let queue = Promise.resolve();
@@ -46,7 +46,7 @@ const writeData = (body) => serial(async () => {
   const before = await readData();
   if (body.base_saved !== undefined && before.saved && body.base_saved !== before.saved) throw Object.assign(new Error("Changed in another tab; reloading."), { status: 409 });
   await mkdir(BACKUPS, { recursive: true });
-  const copy = join(BACKUPS, `splitter-${new Date().toISOString().slice(0, 10)}.json`);
+  const copy = join(BACKUPS, `reiskas-${new Date().toISOString().slice(0, 10)}.json`);
   if (before.saved && !(await stat(copy).catch(() => null))) await copyFile(FILE, copy);
   const saved = new Date().toISOString();
   await writeAtomic(FILE, JSON.stringify({ ...clean(body), saved }, null, 2) + "\n");
@@ -79,4 +79,4 @@ const server = createServer(async (req, res) => {
     return await serveFile(res, ROOT, rel);
   } catch (e) { return send(res, e.status || 500, { error: e.message }); }
 });
-server.listen(PORT, "127.0.0.1", () => console.log(`Wie Betaalt Wat: http://127.0.0.1:${PORT}  (data: ${DATA})`));
+server.listen(PORT, "127.0.0.1", () => console.log(`Reiskas: http://127.0.0.1:${PORT}  (data: ${DATA})`));

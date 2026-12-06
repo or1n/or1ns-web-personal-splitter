@@ -1,6 +1,6 @@
 @echo off
-rem Wie Betaalt Wat launcher: starts the local server in this window and opens the page. Close the window to stop it.
-title Wie Betaalt Wat server
+rem Reiskas launcher: starts the local server in this window and opens the page. Close the window to stop it.
+title Reiskas server
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (

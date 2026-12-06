@@ -1,10 +1,10 @@
-// Wie Betaalt Wat: the page. State lives in one JSON file via the local server; all maths is in calc.mjs.
+// Reiskas: the page. State lives in one JSON file via the local server; all maths is in calc.mjs.
 import { cents, fromCents, owed, paid, rateOf, balances, settle, shareTotals, byActivity, problems, convertCents } from "./calc.mjs";
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
-const HDR = { "Content-Type": "application/json", "x-splitter-app": "1" };
+const HDR = { "Content-Type": "application/json", "x-reiskas-app": "1" };
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "TRY", "THB", "IDR", "MXN", "BRL", "ZAR", "CNY", "HKD", "KRW", "NZD", "SGD", "MYR", "PHP", "INR", "VND", "AED", "MAD"];
 const money = (c, cur) => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur }).format(fromCents(c)); } catch { return fromCents(c).toFixed(2) + " " + cur; } };
 
@@ -15,7 +15,7 @@ const status = (t) => { const el = $("#status"); if (el) el.textContent = t; };
 
 async function load() {
   S = await (await fetch("/api/state", { cache: "no-store" })).json();
-  S.events ||= []; cur = localStorage.getItem("splitter.event") || S.events[0]?.id || null;
+  S.events ||= []; cur = localStorage.getItem("reiskas.event") || S.events[0]?.id || null;
   if (!ev()) cur = S.events[0]?.id || null;
   render();
 }
@@ -105,12 +105,12 @@ function formHtml(e) {
 }
 
 function bindTop() {
-  $("#ev-sel")?.addEventListener("change", (x) => { cur = x.target.value; localStorage.setItem("splitter.event", cur); edit = null; msg = ""; render(); });
+  $("#ev-sel")?.addEventListener("change", (x) => { cur = x.target.value; localStorage.setItem("reiskas.event", cur); edit = null; msg = ""; render(); });
   $("#ev-new")?.addEventListener("click", () => {
     const name = prompt("Name of the event or trip?"); if (!name) return;
     const c = (prompt("Currency to settle in?", S.base || "EUR") || "EUR").toUpperCase().slice(0, 3);
     const e = { id: uid(), name, currency: c, created: new Date().toISOString(), closed: false, people: [], sources: [{ id: uid(), name: "Cash" }, { id: uid(), name: "Card" }], rates: {}, expenses: [] };
-    S.events.unshift(e); S.base = c; cur = e.id; localStorage.setItem("splitter.event", cur); save(); render();
+    S.events.unshift(e); S.base = c; cur = e.id; localStorage.setItem("reiskas.event", cur); save(); render();
   });
   $("#ev-del")?.addEventListener("click", () => { const e = ev(); if (e && confirm(`Delete "${e.name}" and all its expenses? This cannot be undone.`)) { S.events = S.events.filter((x) => x.id !== e.id); cur = S.events[0]?.id || null; save(); render(); } });
   $("#ev-csv")?.addEventListener("click", () => {
