@@ -1,4 +1,4 @@
-// Wie Betaalt Wat: the maths. Pure functions, no DOM, tested in tests/calc.test.mjs.
+// Reiskas: the maths. Pure functions, no DOM, tested in tests/calc.test.mjs.
 //
 // Money is held in whole minor units (cents) so splits add up exactly. A rate is "1 unit of currency = rate units of the base currency".
 // An expense can carry its own rate (what you really got at the exchange desk or card); otherwise the event's rate table is used.

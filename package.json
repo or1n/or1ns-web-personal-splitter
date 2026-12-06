@@ -1,1 +1,1 @@
-{ "name": "wie-betaalt-wat", "private": true, "type": "module", "scripts": { "start": "node server.mjs", "test": "node tests/calc.test.mjs" } }
+{ "name": "reiskas", "private": true, "type": "module", "scripts": { "start": "node server.mjs", "test": "node tests/calc.test.mjs" } }
