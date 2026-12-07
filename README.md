@@ -1,5 +1,7 @@
 # Reiskas
 
+> **How this is made:** I am a software developer (or1n). I build and learn in the open, and I use Claude (Anthropic) as a coding assistant: for drafting, reviewing and explaining code. I write, test and decide on every change myself. This is stated openly, not hidden.
+
 Split the costs of a trip or an event between people, in any currency. Start with `Start Reiskas.cmd` (port 8773). Menu to the other personal apps at the top.
 
 - **Event** with people and sources (card, cash, a shared account).
