@@ -1,7 +1,7 @@
 // Reiskas: local server. Serves the page and keeps one JSON file in %LOCALAPPDATA%\PersonalSuite\reiskas (optional copy to the server folder).
 import { createServer } from "node:http";
 import { resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdir, copyFile, stat } from "node:fs/promises";
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
@@ -13,7 +13,7 @@ const SHARED = resolve(ROOT, "..", "..", "shared");
 const DATA = userDataDir({ suite: "PersonalSuite", app: "reiskas" });
 const STORE = { suite: "PersonalSuite", app: "reiskas", dir: DATA }; startMirror(STORE);
 const FILE = join(DATA, "reiskas.json"), BACKUPS = join(DATA, "backups");
-const PORT = Number(process.env.PORT) || 8773;
+const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8773;
 const HEADER = "x-reiskas-app";
 const EMPTY = () => ({ v: 1, saved: null, base: "EUR", rates: {}, events: [] });
 
@@ -60,7 +60,7 @@ async function api(req, res, url) {
   return send(res, 404, { error: "not found" });
 }
 
-const server = createServer(async (req, res) => {
+export const handler = async (req, res) => {
   if (shield(req, res)) return;
   try {
     const blocked = guard(req, { port: PORT, header: HEADER });
@@ -78,5 +78,6 @@ const server = createServer(async (req, res) => {
     if (/^(data|tests)\//.test(rel) || /^package(-lock)?\.json$/.test(rel) || /^server\.mjs$/.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
     return await serveFile(res, ROOT, rel);
   } catch (e) { return send(res, e.status || 500, { error: e.message }); }
-});
-server.listen(PORT, "127.0.0.1", () => console.log(`Reiskas: http://127.0.0.1:${PORT}  (data: ${DATA})`));
+};
+// run on its own, or mounted by the personal suite server (one port for every personal app)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) createServer(handler).listen(PORT, "127.0.0.1", () => console.log(`Reiskas: http://127.0.0.1:${PORT}  (data: ${DATA})`));
