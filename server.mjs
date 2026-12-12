@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdir, copyFile, stat } from "node:fs/promises";
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
-import { send, readJson, serveFile, guard } from "../../shared/node/http.mjs";
+import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
@@ -70,7 +70,7 @@ export const handler = async (req, res) => {
     if (url.pathname.startsWith("/api/")) return await api(req, res, url);
     if (url.pathname.startsWith("/shared/")) {
       const rel = decodeURIComponent(url.pathname.slice("/shared/".length));
-      if (!/^(design|js)\//.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
+      if (!isSharedAsset(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
       return await serveFile(res, SHARED, rel);
     }
     let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
