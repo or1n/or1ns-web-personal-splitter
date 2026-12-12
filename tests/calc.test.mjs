@@ -55,4 +55,4 @@ assert.deepEqual(byActivity(ev, { USD: 0.9 }, "EUR"), { Dinner: 9000, Hotel: 540
 assert.ok(problems({ amount: 0, split: { mode: "equal", who: {} } }, []).length >= 2);
 assert.ok(problems({ amount: 10, paidBy: "a", split: { mode: "percent", who: { a: 60, b: 30 } } }, [{ id: "a" }, { id: "b" }]).some((x) => x.includes("90")));
 assert.deepEqual(problems({ amount: 10, paidBy: "a", split: { mode: "equal", who: { a: 1 } } }, [{ id: "a" }]), []);
-console.log("reiskas calc tests passed");
+console.log("splitter calc tests passed");

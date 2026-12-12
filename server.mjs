@@ -1,5 +1,5 @@
-// Reiskas: local server. Serves the page and keeps one JSON file in %LOCALAPPDATA%\PersonalSuite\reiskas (optional copy to the server folder).
-import { createServer } from "node:http";
+// Splitter: local server. Serves the page and keeps one JSON file in %LOCALAPPDATA%\PersonalSuite\splitter (optional copy to the server folder).
+import { existsSync, cpSync, renameSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdir, copyFile, stat } from "node:fs/promises";
@@ -10,11 +10,12 @@ import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
-const DATA = userDataDir({ suite: "PersonalSuite", app: "reiskas" });
-const STORE = { suite: "PersonalSuite", app: "reiskas", dir: DATA }; startMirror(STORE);
-const FILE = join(DATA, "reiskas.json"), BACKUPS = join(DATA, "backups");
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8773;
-const HEADER = "x-reiskas-app";
+const DATA = userDataDir({ suite: "PersonalSuite", app: "splitter" });
+{ const old = join(DATA, "..", "reiskas"); if (existsSync(old) && !existsSync(join(DATA, "splitter.json"))) { cpSync(old, DATA, { recursive: true }); if (existsSync(join(DATA, "reiskas.json"))) renameSync(join(DATA, "reiskas.json"), join(DATA, "splitter.json")); console.log("Splitter: copied the data from the old Reiskas folder"); } }
+const STORE = { suite: "PersonalSuite", app: "splitter", dir: DATA }; startMirror(STORE);
+const FILE = join(DATA, "splitter.json"), BACKUPS = join(DATA, "backups");
+const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
+const HEADER = "x-splitter-app";
 const EMPTY = () => ({ v: 1, saved: null, base: "EUR", rates: {}, events: [] });
 
 let queue = Promise.resolve();
@@ -46,7 +47,7 @@ const writeData = (body) => serial(async () => {
   const before = await readData();
   if (body.base_saved !== undefined && before.saved && body.base_saved !== before.saved) throw Object.assign(new Error("Changed in another tab; reloading."), { status: 409 });
   await mkdir(BACKUPS, { recursive: true });
-  const copy = join(BACKUPS, `reiskas-${new Date().toISOString().slice(0, 10)}.json`);
+  const copy = join(BACKUPS, `splitter-${new Date().toISOString().slice(0, 10)}.json`);
   if (before.saved && !(await stat(copy).catch(() => null))) await copyFile(FILE, copy);
   const saved = new Date().toISOString();
   await writeAtomic(FILE, JSON.stringify({ ...clean(body), saved }, null, 2) + "\n");
@@ -80,4 +81,7 @@ export const handler = async (req, res) => {
   } catch (e) { return send(res, e.status || 500, { error: e.message }); }
 };
 // run on its own, or mounted by the personal suite server (one port for every personal app)
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) createServer(handler).listen(PORT, "127.0.0.1", () => console.log(`Reiskas: http://127.0.0.1:${PORT}  (data: ${DATA})`));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log("Expense Splitter runs inside the Personal suite: start personal/tray/Start Personal.cmd, then open http://localhost:8780/splitter/");
+  process.exit(1);
+}
