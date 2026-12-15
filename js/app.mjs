@@ -2,6 +2,7 @@
 import { cents, fromCents, owed, paid, rateOf, balances, settle, shareTotals, byActivity, problems, convertCents } from "./calc.mjs";
 import { html, draw, fresh } from "/shared/js/view.mjs";
 
+/** @param {string} s @param {ParentNode} [r] @returns {any} */
 const $ = (s, r = document) => r.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10);
 const HDR = { "Content-Type": "application/json", "x-splitter-app": "1" };
@@ -21,7 +22,7 @@ async function load() {
 }
 function save() {
   status("Saving…"); clearTimeout(timer);
-  timer = setTimeout(async () => {
+  timer = /** @type {any} */ (setTimeout)(async () => {
     try {
       const r = await fetch("/api/state", { method: "POST", headers: HDR, body: JSON.stringify({ ...S, base_saved: S.saved }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error);
@@ -107,7 +108,7 @@ function formView(e) {
 }
 
 function bindTop() {
-  $("#ev-sel")?.addEventListener("change", (x) => { cur = x.target.value; localStorage.setItem("splitter.event", cur); edit = null; msg = ""; render(); });
+  $("#ev-sel")?.addEventListener("change", (x) => { cur = /** @type {any} */ (x.target).value; localStorage.setItem("splitter.event", cur); edit = null; msg = ""; render(); });
   $("#ev-new")?.addEventListener("click", () => {
     const name = prompt("Name of the event or trip?"); if (!name) return;
     const c = (prompt("Currency to settle in?", S.base || "EUR") || "EUR").toUpperCase().slice(0, 3);
@@ -127,10 +128,10 @@ function bindEvent(e) {
   const touch = () => { save(); render(); };
   $("#f-person").onsubmit = (x) => { x.preventDefault(); const n = $("#p-name").value.trim(); if (n) { e.people.push({ id: uid(), name: n }); touch(); } };
   $("#f-source").onsubmit = (x) => { x.preventDefault(); const n = $("#s-name").value.trim(); if (n) { e.sources.push({ id: uid(), name: n }); touch(); } };
-  document.querySelectorAll("[data-rm-person]").forEach((b) => b.onclick = () => { const id = b.dataset.rmPerson; if (e.expenses.some((x) => id in (x.split.who || {}) || x.paidBy === id || id in (typeof x.paidBy === "object" ? x.paidBy : {}))) { alert("This person is in expenses. Delete or change those first."); return; } e.people = e.people.filter((p) => p.id !== id); touch(); });
-  document.querySelectorAll("[data-rm-source]").forEach((b) => b.onclick = () => { e.sources = e.sources.filter((s) => s.id !== b.dataset.rmSource); touch(); });
-  $("#e-cur").onchange = (x) => { const c = x.target.value.toUpperCase().slice(0, 3); if (/^[A-Z]{3}$/.test(c)) { e.currency = c; S.base = c; e.rates = {}; touch(); } };
-  document.querySelectorAll("[data-rate]").forEach((i) => i.onchange = () => { const v = Number(i.value); if (v > 0) e.rates[i.dataset.rate] = { rate: v, manual: true }; else delete e.rates[i.dataset.rate]; touch(); });
+  document.querySelectorAll("[data-rm-person]").forEach((b) => /** @type {any} */ (b).onclick = () => { const id = /** @type {any} */ (b).dataset.rmPerson; if (e.expenses.some((x) => id in (x.split.who || {}) || x.paidBy === id || id in (typeof x.paidBy === "object" ? x.paidBy : {}))) { alert("This person is in expenses. Delete or change those first."); return; } e.people = e.people.filter((p) => p.id !== id); touch(); });
+  document.querySelectorAll("[data-rm-source]").forEach((b) => /** @type {any} */ (b).onclick = () => { e.sources = e.sources.filter((s) => s.id !== /** @type {any} */ (b).dataset.rmSource); touch(); });
+  $("#e-cur").onchange = (x) => { const c = /** @type {any} */ (x.target).value.toUpperCase().slice(0, 3); if (/^[A-Z]{3}$/.test(c)) { e.currency = c; S.base = c; e.rates = {}; touch(); } };
+  document.querySelectorAll("[data-rate]").forEach((i) => /** @type {any} */ (i).onchange = () => { const v = Number(/** @type {any} */ (i).value); if (v > 0) e.rates[/** @type {any} */ (i).dataset.rate] = { rate: v, manual: true }; else delete e.rates[/** @type {any} */ (i).dataset.rate]; touch(); });
   $("#rates-get")?.addEventListener("click", async () => {
     const need = [...new Set(e.expenses.map((x) => x.currency).filter((c) => c !== e.currency))];
     try {
@@ -154,8 +155,8 @@ function bindEvent(e) {
     edit = null; touch();
   };
   $("#f-cancel")?.addEventListener("click", () => { edit = null; msg = ""; render(); });
-  document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => { edit = b.dataset.edit; render(); $("#f-exp").scrollIntoView({ behavior: "smooth" }); });
-  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (confirm("Delete this expense?")) { e.expenses = e.expenses.filter((y) => y.id !== b.dataset.del); touch(); } });
+  document.querySelectorAll("[data-edit]").forEach((b) => /** @type {any} */ (b).onclick = () => { edit = /** @type {any} */ (b).dataset.edit; render(); $("#f-exp").scrollIntoView({ behavior: "smooth" }); });
+  document.querySelectorAll("[data-del]").forEach((b) => /** @type {any} */ (b).onclick = () => { if (confirm("Delete this expense?")) { e.expenses = e.expenses.filter((y) => y.id !== /** @type {any} */ (b).dataset.del); touch(); } });
   const conv = () => { const r = Number($("#x-rate").value), c = $("#x-cur").value.toUpperCase(); const { net } = balances(e, effRates(e), e.currency); const tx = settle(net); const person = (id) => e.people.find((p) => p.id === id)?.name; draw(r > 0 && c.length === 3 ? tx.map((t, i) => html`${i ? html`<br>` : ""}${person(t.from)} → ${person(t.to)}: ${money(convertCents(t.cents, r), c)}`) : "", $("#x-out")); };
   $("#x-rate").oninput = conv; $("#x-cur").oninput = conv;
 }
