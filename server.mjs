@@ -6,6 +6,7 @@ import { mkdir, copyFile, stat } from "node:fs/promises";
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
+import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
@@ -77,7 +78,7 @@ export const handler = async (req, res) => {
     let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
     if (!rel || rel.endsWith("/")) rel += "index.html";
     if (/^(data|tests)\//.test(rel) || /^package(-lock)?\.json$/.test(rel) || /^server\.mjs$/.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
-    return await serveFile(res, ROOT, rel);
+    return await serveAppFile(req, res, ROOT, rel, SHARED);
   } catch (e) { return send(res, e.status || 500, { error: e.message }); }
 };
 // run on its own, or mounted by the personal suite server (one port for every personal app)
