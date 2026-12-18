@@ -1,8 +1,40 @@
 # Expense Splitter (or1ns-web-personal-splitter)
 
+**Splits trip and event costs fairly, in any currency**
+
 <!-- shared:begin -->
 > **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
 <!-- shared:end -->
+
+<!-- showcase:begin -->
+
+[![Open repo](https://img.shields.io/badge/Open%20repo-or1ns--web--personal--splitter-2ea043?style=for-the-badge&logo=github)](https://github.com/or1n/or1ns-web-personal-splitter)
+
+**MSClassic:** Hub (Wiki) (public after history clean-up) · [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) · [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) · [Market](https://github.com/or1n/or1ns-web-msclassic-market) · NX Portfolio (public after history clean-up) · [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) · [Tray](https://github.com/or1n/or1ns-web-msclassic-tray)  
+**Personal:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · Resume Builder (public after history clean-up) · [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) · [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) · [Tray](https://github.com/or1n/or1ns-web-personal-tray)  
+**Monoframe:** [Monoframe site](https://github.com/or1n/or1ns-web-monoframe)  
+**Shared base:** Shared UI/UX library (public after history clean-up)
+
+**Theme.** A flat, non-pixel theme with its own loading screen (percent, time left). The pixel-art style is only for the MapleStory Classic web apps, MWatch and the Chrome extension.
+
+### How Expense Splitter works
+
+![How Expense Splitter works](docs/diagrams/how-it-works.svg)
+
+### Screenshots
+
+| Screenshot (planned) | File | What it shows |
+| --- | --- | --- |
+| 01-hero | `docs/screenshots/01-hero.png` | Results and settle payments (dummy data) |
+| 99-light | `docs/screenshots/99-light.png` | Light theme |
+
+Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
+<!-- screenshot slot: uncomment when the files exist
+![01-hero.png](docs/screenshots/01-hero.png)
+![99-light.png](docs/screenshots/99-light.png)
+-->
+
+<!-- showcase:end -->
 
 Split the costs of a trip or an event between people, in any currency. Open http://localhost:8780/splitter/ (the Personal suite; `Start Splitter.cmd` starts it).
 
@@ -11,7 +43,7 @@ Split the costs of a trip or an event between people, in any currency. Open http
 - **Rates**: per event, in the currency you settle in. Type your own, or press "Get today's rates" (the page asks api.frankfurter.app, ECB rates, sending only currency codes). An expense can carry its own rate, which wins.
 - **Results**: who paid, their share and balance; the payments that settle everything (biggest debtor pays biggest creditor, at most n-1 payments); the same payments in another currency at a rate you give; totals by activity; CSV export.
 
-## What is different in this repo
+## How it works and how it is coded
 - **Exact money.** Amounts are integer cents; splits use the largest-remainder rule so parts always add up. All of it is pure functions in `js/calc.mjs` (`tests/calc.test.mjs`).
 - **The only outside call is made by the browser**, not the server: the rate lookup sends currency codes only. Everything else is local.
 - **Whole-state saves.** The page posts the full state to `/api/state` with the `saved` stamp it read; the server cleans it, writes atomically one at a time and answers 409 if another tab saved first. A daily copy goes to `backups/`; the optional server copy comes from `shared/node/userdir.mjs` (Storage button).
