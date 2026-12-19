@@ -23,20 +23,33 @@
 
 ### Screenshots
 
-| Screenshot | File | What it shows |
-| --- | --- | --- |
-| 01-expenses | `docs/screenshots/01-expenses.png` | Expenses |
-| 02-who-owes | `docs/screenshots/02-who-owes.png` | Who owes what |
-| 03-by-activity | `docs/screenshots/03-by-activity.png` | By activity |
-| 99-light | `docs/screenshots/99-light.png` | Light theme |
+**Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
+
+#### Expenses
+
+Expenses of a trip with payer, amount and currency (dummy data).
+
+<img src="docs/screenshots/01-expenses.png" width="900" alt="Expenses">
+
+#### Who owes what
+
+The fewest payments that settle everyone.
+
+<img src="docs/screenshots/02-who-owes.png" width="496" alt="Who owes what">
+
+#### By activity
+
+Cost per activity.
+
+<img src="docs/screenshots/03-by-activity.png" width="900" alt="By activity">
+
+#### Light theme
+
+The same page in the light theme.
+
+<img src="docs/screenshots/99-light.png" width="496" alt="Light theme">
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-
-![01-expenses.png](docs/screenshots/01-expenses.png)
-![02-who-owes.png](docs/screenshots/02-who-owes.png)
-![03-by-activity.png](docs/screenshots/03-by-activity.png)
-![99-light.png](docs/screenshots/99-light.png)
-
 
 <!-- showcase:end -->
 
