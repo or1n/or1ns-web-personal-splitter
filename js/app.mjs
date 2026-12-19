@@ -1,6 +1,6 @@
 // Splitter: the page. State lives in one JSON file via the local server; all maths is in calc.mjs.
 import { cents, fromCents, owed, paid, rateOf, balances, settle, shareTotals, byActivity, problems, convertCents } from "./calc.mjs";
-import { html, draw, fresh } from "/shared/js/view.mjs";
+import { html, draw, fresh, sty } from "/shared/js/view.mjs";
 import { ask } from "/shared/js/dialog.mjs";
 import { toast, initFeedback } from "/shared/js/feedback.mjs";
 
@@ -77,11 +77,11 @@ function render() {
       <form id="f-source" class="row"><label class="field">Add a source <input id="s-name" maxlength="40" required></label><button class="btn" type="submit">Add</button></form>
     </section>
     <section class="tile"><h2>Currency and exchange rates</h2>
-      <label class="field">Settle in <input id="e-cur" list="cur-list" .value=${e.currency} maxlength="3" style="width:6rem;text-transform:uppercase"></label>
+      <label class="field">Settle in <input id="e-cur" list="cur-list" .value=${e.currency} maxlength="3" ${sty("width:6rem;text-transform:uppercase")}></label>
       <datalist id="cur-list">${CURRENCIES.map((c) => html`<option>${c}</option>`)}</datalist>
       <p class="small muted">1 unit of the currency = this much ${e.currency}. Type your own rate (what your card or the exchange desk gave you), or get today's rate.</p>
       <div class="table-wrap"><table><thead><tr><th>Currency</th><th class="num">Rate</th><th></th></tr></thead><tbody>
-        ${usedCur.length ? usedCur.map((c) => html`<tr><td>${c}</td><td class="num"><input data-rate=${c} type="number" step="any" min="0" style="width:8rem" .value=${String(e.rates?.[c]?.rate ?? "")} placeholder="not set"></td><td>${e.rates?.[c]?.manual ? html`<span class="chip">my rate</span>` : e.rates?.[c] ? html`<span class="chip">ECB</span>` : html`<span class="neg small">needed</span>`}</td></tr>`) : html`<tr><td colspan="3" class="muted">Every expense is in ${e.currency}.</td></tr>`}
+        ${usedCur.length ? usedCur.map((c) => html`<tr><td>${c}</td><td class="num"><input data-rate=${c} type="number" step="any" min="0" ${sty("width:8rem")} .value=${String(e.rates?.[c]?.rate ?? "")} placeholder="not set"></td><td>${e.rates?.[c]?.manual ? html`<span class="chip">my rate</span>` : e.rates?.[c] ? html`<span class="chip">ECB</span>` : html`<span class="neg small">needed</span>`}</td></tr>`) : html`<tr><td colspan="3" class="muted">Every expense is in ${e.currency}.</td></tr>`}
       </tbody></table></div>
       ${usedCur.length ? html`<button class="btn btn--ghost" id="rates-get" type="button" title="Asks api.frankfurter.app (European Central Bank rates) for these currency codes only">Get today's rates</button>` : ""}
       ${missing.length ? html`<p class="msg msg--bad">${missing.length} expense(s) have no rate and are left out of the totals.</p>` : ""}
@@ -96,7 +96,7 @@ function render() {
       ${e.people.map((p) => html`<tr><td>${p.name}</td><td class="num">${money(paidTot[p.id] || 0, e.currency)}</td><td class="num">${money(shares[p.id] || 0, e.currency)}</td><td class=${"num " + ((net[p.id] || 0) >= 0 ? "pos" : "neg")}>${money(net[p.id] || 0, e.currency)}</td></tr>`)}
     </tbody></table></div></section>
     <section class="tile"><h2>Settle up</h2>${tx.length ? html`<ul>${tx.map((t) => html`<li><strong>${person(t.from)}</strong> pays <strong>${person(t.to)}</strong> ${money(t.cents, e.currency)}</li>`)}</ul><p class="small muted">${tx.length} payment(s) settle everything.</p>` : html`<p class="muted">Everyone is even.</p>`}
-      <div class="row"><label class="field">Show in another currency <input id="x-cur" list="cur-list" maxlength="3" style="width:6rem;text-transform:uppercase" placeholder="USD"></label><label class="field">1 ${e.currency} = <input id="x-rate" type="number" step="any" min="0" style="width:8rem"></label></div><div id="x-out" class="small"></div></section>
+      <div class="row"><label class="field">Show in another currency <input id="x-cur" list="cur-list" maxlength="3" ${sty("width:6rem;text-transform:uppercase")} placeholder="USD"></label><label class="field">1 ${e.currency} = <input id="x-rate" type="number" step="any" min="0" ${sty("width:8rem")}></label></div><div id="x-out" class="small"></div></section>
   </div>
   <section class="tile"><h2>By activity</h2><div class="table-wrap"><table><thead><tr><th>Activity</th><th class="num">Total</th><th class="num">Share</th></tr></thead><tbody>${actRows.length ? actRows.map(([k, v]) => html`<tr><td>${k}</td><td class="num">${money(v, e.currency)}</td><td class="num">${total ? Math.round((v / total) * 100) : 0}%</td></tr>`) : html`<tr><td colspan="3" class="muted">Nothing yet.</td></tr>`}</tbody></table></div></section>`, app);
   bindTop(); bindEvent(e);
@@ -113,13 +113,13 @@ function formView(e) {
       <label class="field">Date <input name="date" type="date" .value=${x?.date || new Date().toISOString().slice(0, 10)}></label>
       <label class="field">Activity <input name="activity" list="act-list" maxlength="60" .value=${x?.activity || ""} placeholder="Dinner, Hotel, Day 3…"></label>
       <datalist id="act-list">${[...new Set(e.expenses.map((y) => y.activity).filter(Boolean))].map((a) => html`<option>${a}</option>`)}</datalist>
-      <label class="field">Amount <input name="amount" type="number" step="0.01" min="0" required style="width:8rem" .value=${String(x?.amount ?? "")}></label>
-      <label class="field">Currency <input name="currency" list="cur-list" maxlength="3" required style="width:5rem;text-transform:uppercase" .value=${x?.currency || e.currency}></label>
-      <label class="field" title="Leave empty to use the rate from the table">My rate <input name="rate" type="number" step="any" min="0" style="width:7rem" .value=${String(x?.rate ?? "")}></label>
+      <label class="field">Amount <input name="amount" type="number" step="0.01" min="0" required ${sty("width:8rem")} .value=${String(x?.amount ?? "")}></label>
+      <label class="field">Currency <input name="currency" list="cur-list" maxlength="3" required ${sty("width:5rem;text-transform:uppercase")} .value=${x?.currency || e.currency}></label>
+      <label class="field" title="Leave empty to use the rate from the table">My rate <input name="rate" type="number" step="any" min="0" ${sty("width:7rem")} .value=${String(x?.rate ?? "")}></label>
       <label class="field">Source <select name="source"><option value="">—</option>${e.sources.map((s) => html`<option value=${s.id} ?selected=${x?.source === s.id}>${s.name}</option>`)}</select></label>
     </div>
     <div class="row"><label class="field">Paid by <select name="paidBy"><option value="">choose…</option>${e.people.map((p) => html`<option value=${p.id} ?selected=${x?.paidBy === p.id}>${p.name}</option>`)}<option value="*" ?selected=${!!payers}>several people</option></select></label>
-      <div id="payers" ?hidden=${!payers}>${e.people.map((p) => html`<label class="field">${p.name} paid <input data-payer=${p.id} type="number" step="0.01" min="0" style="width:7rem" .value=${String(payers?.[p.id] ?? "")}></label>`)}</div>
+      <div id="payers" ?hidden=${!payers}>${e.people.map((p) => html`<label class="field">${p.name} paid <input data-payer=${p.id} type="number" step="0.01" min="0" ${sty("width:7rem")} .value=${String(payers?.[p.id] ?? "")}></label>`)}</div>
       <label class="field">Split <select name="mode">${[["equal", "Equally"], ["percent", "By percentage"], ["shares", "By shares"], ["exact", "Exact amounts"]].map(([k, l]) => html`<option value=${k} ?selected=${mode === k}>${l}</option>`)}</select></label></div>
     <div class="people-grid" id="who"><strong>In</strong><strong>Person</strong><strong id="who-h">${mode === "percent" ? "%" : mode === "shares" ? "Shares" : mode === "exact" ? "Amount" : ""}</strong>
       ${e.people.map((p) => html`<input type="checkbox" data-in=${p.id} ?checked=${p.id in who}><span>${p.name}</span><input data-val=${p.id} type="number" step="any" min="0" .value=${String(who[p.id] ?? "")} ?hidden=${mode === "equal"}>`)}</div>
