@@ -23,16 +23,20 @@
 
 ### Screenshots
 
-| Screenshot (planned) | File | What it shows |
+| Screenshot | File | What it shows |
 | --- | --- | --- |
-| 01-hero | `docs/screenshots/01-hero.png` | Results and settle payments (dummy data) |
+| 01-expenses | `docs/screenshots/01-expenses.png` | Expenses |
+| 02-who-owes | `docs/screenshots/02-who-owes.png` | Who owes what |
+| 03-by-activity | `docs/screenshots/03-by-activity.png` | By activity |
 | 99-light | `docs/screenshots/99-light.png` | Light theme |
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-<!-- screenshot slot: uncomment when the files exist
-![01-hero.png](docs/screenshots/01-hero.png)
+
+![01-expenses.png](docs/screenshots/01-expenses.png)
+![02-who-owes.png](docs/screenshots/02-who-owes.png)
+![03-by-activity.png](docs/screenshots/03-by-activity.png)
 ![99-light.png](docs/screenshots/99-light.png)
--->
+
 
 <!-- showcase:end -->
 
