@@ -60,6 +60,25 @@ Split the costs of a trip or an event between people, in any currency. Open http
 - **Rates**: per event, in the currency you settle in. Type your own, or press "Get today's rates" (the page asks api.frankfurter.app, ECB rates, sending only currency codes). An expense can carry its own rate, which wins.
 - **Results**: who paid, their share and balance; the payments that settle everything (biggest debtor pays biggest creditor, at most n-1 payments); the same payments in another currency at a rate you give; totals by activity; CSV export.
 
+## Features
+
+### Events and expenses
+- An event with people and sources such as card, cash or a shared account.
+- Each expense has what, date, activity, amount, currency and who paid (one person or several).
+- Split equally, by percentage, by shares or by exact amounts.
+- The page says in words what does not add up.
+
+### Currencies
+- Rates per event, in the currency you settle in.
+- Type your own rate or press "Get today's rates" for ECB rates.
+- An expense can carry its own rate, which wins.
+
+### Results
+- Who paid, their share and balance.
+- The fewest payments that settle everything.
+- The same payments in another currency at a rate you give.
+- Totals by activity and CSV export.
+
 ## How it works and how it is coded
 - **Exact money.** Amounts are integer cents; splits use the largest-remainder rule so parts always add up. All of it is pure functions in `js/calc.mjs` (`tests/calc.test.mjs`).
 - **The only outside call is made by the browser**, not the server: the rate lookup sends currency codes only. Everything else is local.
