@@ -21,35 +21,11 @@
 
 ![How Expense Splitter works](docs/diagrams/how-it-works.svg)
 
-### Screenshots
+![Expense Splitter with the example trip](docs/screenshots/00-app.png)
+
+All screenshots use the built-in example profile "jane-doe": a made-up weekend trip. Open it with `?profile=jane-doe`; "+ Profile" makes your own.
 
 **Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
-
-#### Expenses
-
-Expenses of a trip with payer, amount and currency (dummy data).
-
-<img src="docs/screenshots/01-expenses.png" width="900" alt="Expenses">
-
-#### Who owes what
-
-The fewest payments that settle everyone.
-
-<img src="docs/screenshots/02-who-owes.png" width="496" alt="Who owes what">
-
-#### By activity
-
-Cost per activity.
-
-<img src="docs/screenshots/03-by-activity.png" width="900" alt="By activity">
-
-#### Light theme
-
-The same page in the light theme.
-
-<img src="docs/screenshots/99-light.png" width="496" alt="Light theme">
-
-Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
 
 <!-- showcase:end -->
 
@@ -62,22 +38,43 @@ Split the costs of a trip or an event between people, in any currency. Open http
 
 ## Features
 
-### Events and expenses
-- An event with people and sources such as card, cash or a shared account.
-- Each expense has what, date, activity, amount, currency and who paid (one person or several).
-- Split equally, by percentage, by shares or by exact amounts.
-- The page says in words what does not add up.
+### Event and people
+An event with people and sources such as card, cash or a shared account.
+
+<img src="docs/screenshots/f1-event-people.png" width="495" alt="Event and people">
 
 ### Currencies
-- Rates per event, in the currency you settle in.
-- Type your own rate or press "Get today's rates" for ECB rates.
-- An expense can carry its own rate, which wins.
+Rates per event in the currency you settle in: type your own, or press "Get today's rates" for ECB rates. An expense can carry its own rate, which wins.
 
-### Results
-- Who paid, their share and balance.
-- The fewest payments that settle everything.
-- The same payments in another currency at a rate you give.
-- Totals by activity and CSV export.
+<img src="docs/screenshots/f2-currencies.png" width="495" alt="Currencies">
+
+### Add an expense
+What, date, activity, amount, currency and who paid (one person or several), split equally, by percentage, by shares or by exact amounts. The page says in words what does not add up.
+
+<img src="docs/screenshots/f3-add-expense.png" width="900" alt="Add an expense">
+
+### Expenses
+Every expense with its payer and split.
+
+<img src="docs/screenshots/f4-expenses.png" width="900" alt="Expenses">
+
+### Who owes what
+Who paid, their share and balance.
+
+<img src="docs/screenshots/f5-who-owes.png" width="496" alt="Who owes what">
+
+### Settle up
+The fewest payments that settle everything, also in another currency at a rate you give.
+
+<img src="docs/screenshots/f6-settle-up.png" width="496" alt="Settle up">
+
+### By activity
+Totals by activity, with CSV export.
+
+<img src="docs/screenshots/f7-by-activity.png" width="900" alt="By activity">
+
+### Profiles
+Each profile keeps its own events. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`).
 
 ## How it works and how it is coded
 - **Exact money.** Amounts are integer cents; splits use the largest-remainder rule so parts always add up. All of it is pure functions in `js/calc.mjs` (`tests/calc.test.mjs`).

@@ -2,7 +2,8 @@
 import { existsSync, cpSync, renameSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { mkdir, copyFile, stat } from "node:fs/promises";
+import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
+import { demoState } from "./js/demo.mjs";
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
@@ -14,7 +15,19 @@ const SHARED = resolve(ROOT, "..", "..", "shared");
 const DATA = userDataDir({ suite: "PersonalSuite", app: "splitter" });
 { const old = join(DATA, "..", "reiskas"); if (existsSync(old) && !existsSync(join(DATA, "splitter.json"))) { cpSync(old, DATA, { recursive: true }); if (existsSync(join(DATA, "reiskas.json"))) renameSync(join(DATA, "reiskas.json"), join(DATA, "splitter.json")); console.log("Splitter: copied the data from the old Reiskas folder"); } }
 const STORE = { suite: "PersonalSuite", app: "splitter", dir: DATA }; startMirror(STORE);
-const FILE = join(DATA, "splitter.json"), BACKUPS = join(DATA, "backups");
+// Profiles: "main" is splitter.json (as before); every other profile is its own folder profiles/<name>/splitter.json.
+const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
+const fileOf = (profile) => (profile === "main" ? join(DATA, "splitter.json") : join(DATA, "profiles", profile, "splitter.json"));
+const backupsOf = (profile) => (profile === "main" ? join(DATA, "backups") : join(DATA, "profiles", profile, "backups"));
+function profileOf(url) {
+  const p = url.searchParams.get("profile") || "main";
+  if (!PROFILE_RE.test(p)) throw Object.assign(new Error("Bad profile name (a to z, 0 to 9 and dashes)"), { status: 400 });
+  return p;
+}
+async function listProfiles() {
+  const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
+  return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
+}
 const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
 const HEADER = "x-splitter-app";
 const EMPTY = () => ({ v: 1, saved: null, base: "EUR", rates: {}, events: [] });
@@ -43,9 +56,10 @@ function clean(body) {
   return { v: 1, base: /^[A-Z]{3}$/.test(body.base) ? body.base : "EUR", rates, events };
 }
 
-const readData = () => readJsonFile(FILE, EMPTY());
-const writeData = (body) => serial(async () => {
-  const before = await readData();
+const readData = (profile = "main") => readJsonFile(fileOf(profile), EMPTY());
+const writeData = (body, profile = "main") => serial(async () => {
+  const FILE = fileOf(profile), BACKUPS = backupsOf(profile);
+  const before = await readData(profile);
   if (body.base_saved !== undefined && before.saved && body.base_saved !== before.saved) throw Object.assign(new Error("Changed in another tab; reloading."), { status: 409 });
   await mkdir(BACKUPS, { recursive: true });
   const copy = join(BACKUPS, `splitter-${new Date().toISOString().slice(0, 10)}.json`);
@@ -55,10 +69,25 @@ const writeData = (body) => serial(async () => {
   return { ok: true, saved };
 });
 
+// The example profile "jane-doe" (a made-up trip) is written once, so there is always something to look at and to photograph.
+(async () => {
+  try { if (!(await stat(fileOf("jane-doe")).catch(() => null))) await writeData(demoState(), "jane-doe"); }
+  catch (e) { console.error("demo profile:", e?.message); }
+})();
+
 async function api(req, res, url) {
   const p = url.pathname;
-  if (req.method === "GET" && p === "/api/state") return send(res, 200, await readData());
-  if (req.method === "POST" && p === "/api/state") { try { return send(res, 200, await writeData(await readJson(req, 8 * 1024 * 1024))); } catch (e) { return send(res, e.status || 400, { error: e.message }); } }
+  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles() });
+  if (req.method === "POST" && p === "/api/profiles") {
+    const body = await readJson(req);
+    const name = String(body?.name ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31);
+    if (!PROFILE_RE.test(name)) return send(res, 400, { error: "Give the profile a name with letters or digits" });
+    if ((await listProfiles()).includes(name)) return send(res, 409, { error: "That profile exists" });
+    await writeData(EMPTY(), name);
+    return send(res, 200, { ok: true, name });
+  }
+  if (req.method === "GET" && p === "/api/state") return send(res, 200, await readData(profileOf(url)));
+  if (req.method === "POST" && p === "/api/state") { try { return send(res, 200, await writeData(await readJson(req, 8 * 1024 * 1024), profileOf(url))); } catch (e) { return send(res, e.status || 400, { error: e.message }); } }
   return send(res, 404, { error: "not found" });
 }
 

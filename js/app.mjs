@@ -1,6 +1,8 @@
 // Splitter: the page. State lives in one JSON file via the local server; all maths is in calc.mjs.
 import { cents, fromCents, owed, paid, rateOf, balances, settle, shareTotals, byActivity, problems, convertCents } from "./calc.mjs";
 import { html, draw, fresh } from "/shared/js/view.mjs";
+import { ask } from "/shared/js/dialog.mjs";
+import { toast, initFeedback } from "/shared/js/feedback.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
 const $ = (s, r = document) => r.querySelector(s);
@@ -14,8 +16,25 @@ let cur = null, edit = null, timer = 0, msg = "";
 const ev = () => S.events.find((e) => e.id === cur) || null;
 const status = (t) => { const el = $("#status"); if (el) el.textContent = t; };
 
+// Profiles: one set of events per profile (splitter.json is "main"; the rest sit in profiles/<name>/).
+const profile = new URLSearchParams(location.search).get("profile") || "main";
+const Q = "?profile=" + encodeURIComponent(profile);
+const goProfile = (name) => { const u = new URL(location.href); if (name === "main") u.searchParams.delete("profile"); else u.searchParams.set("profile", name); location.href = u.href; };
+async function drawProfiles() {
+  const pick = /** @type {HTMLSelectElement} */ ($("#profile-pick"));
+  try { const names = (await (await fetch("/api/profiles")).json()).profiles; fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === profile}>${n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
+  pick.addEventListener("change", () => goProfile(pick.value));
+  $("#profile-new").addEventListener("click", async () => {
+    const name = await ask({ title: "New profile", text: "A profile has its own events and expenses.", input: { label: "Name", value: "", placeholder: "for example jane-doe" } });
+    if (!name) return;
+    const r = await fetch("/api/profiles", { method: "POST", headers: HDR, body: JSON.stringify({ name: String(name) }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) goProfile(j.name); else toast(j.error || "Could not make the profile", { tone: "warn" });
+  });
+}
+
 async function load() {
-  S = await (await fetch("/api/state", { cache: "no-store" })).json();
+  S = await (await fetch("/api/state" + Q, { cache: "no-store" })).json();
   S.events ||= []; cur = (localStorage.getItem("splitter.event") ?? localStorage.getItem("reiskas.event")) || S.events[0]?.id || null;
   if (!ev()) cur = S.events[0]?.id || null;
   render();
@@ -24,7 +43,7 @@ function save() {
   status("Saving…"); clearTimeout(timer);
   timer = /** @type {any} */ (setTimeout)(async () => {
     try {
-      const r = await fetch("/api/state", { method: "POST", headers: HDR, body: JSON.stringify({ ...S, base_saved: S.saved }) });
+      const r = await fetch("/api/state" + Q, { method: "POST", headers: HDR, body: JSON.stringify({ ...S, base_saved: S.saved }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error);
       S.saved = j.saved; status("Saved " + new Date().toLocaleTimeString());
     } catch (e) { status("Not saved: " + e.message); if (/another tab/.test(e.message)) load(); }
@@ -161,4 +180,5 @@ function bindEvent(e) {
   $("#x-rate").oninput = conv; $("#x-cur").oninput = conv;
 }
 
+initFeedback(); drawProfiles();
 load().catch((e) => { status("Error: " + e.message); });
