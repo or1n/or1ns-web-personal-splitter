@@ -2,6 +2,7 @@
 import { cents, fromCents, owed, paid, rateOf, balances, settle, shareTotals, byActivity, problems, convertCents } from "./calc.mjs";
 import { html, draw, fresh, sty } from "/shared/js/view.mjs";
 import { ask } from "/shared/js/dialog.mjs";
+import { startLoad } from "/shared/js/loader.mjs";
 import { toast, initFeedback } from "/shared/js/feedback.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
@@ -181,4 +182,5 @@ function bindEvent(e) {
 }
 
 initFeedback(); drawProfiles();
-load().catch((e) => { status("Error: " + e.message); });
+{ const ld = startLoad({ label: "Splitter" }); ld.step("Reading your events", 0, 1, "Server: reading your saved events");
+  load().then(() => ld.done()).catch((e) => { ld.fail(e); status("Error: " + e.message); }); }
