@@ -19,8 +19,10 @@ const STORE = { suite: "PersonalSuite", app: "splitter", dir: DATA }; startMirro
 const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 const fileOf = (profile) => (profile === "main" ? join(DATA, "splitter.json") : join(DATA, "profiles", profile, "splitter.json"));
 const backupsOf = (profile) => (profile === "main" ? join(DATA, "backups") : join(DATA, "profiles", profile, "backups"));
+/** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
+const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
 function profileOf(url) {
-  const p = url.searchParams.get("profile") || "main";
+  const p = url.searchParams.get("profile") || defaultProfile();
   if (!PROFILE_RE.test(p)) throw Object.assign(new Error("Bad profile name (a to z, 0 to 9 and dashes)"), { status: 400 });
   return p;
 }
@@ -77,7 +79,7 @@ const writeData = (body, profile = "main") => serial(async () => {
 
 async function api(req, res, url) {
   const p = url.pathname;
-  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles() });
+  if (req.method === "GET" && p === "/api/profiles") return send(res, 200, { profiles: await listProfiles(), default: defaultProfile() });
   if (req.method === "POST" && p === "/api/profiles") {
     const body = await readJson(req);
     const name = String(body?.name ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31);

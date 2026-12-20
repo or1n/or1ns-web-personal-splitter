@@ -93,3 +93,7 @@ Part of the Personal suite (port 8780): the Personal tray or `personal/tray/Star
 
 ## Security
 Writes need the `x-splitter-app` header and a local Origin; static files come from an allow-list that excludes `data/`, `tests/`, `server.mjs` and `package*.json`. See `SECURITY.md` in the umbrella repo.
+
+## Your data and the example profile
+A fresh clone needs no real data: the app opens the shipped example profile **jane-doe** (a made-up trip with invented expenses). Your own data is saved outside this repository, in the Personal user data folder on your computer, and is never committed (`data/` is git-ignored; `tests/profile-guard.test.mjs` fails if a tracked file looks like saved profile data).
+
