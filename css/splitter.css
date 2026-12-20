@@ -8,7 +8,7 @@
 .pos { color: var(--good, #2a7); } .neg { color: var(--bad, #c44); }
 .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid var(--border, #8884); }
 .chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0 .1rem; }
-.muted { opacity: .7; } .small { font-size: .85rem; }
+.small { font-size: .85rem; }
 table { border-collapse: collapse; width: 100%; } th, td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(--border, #8883); } .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table-wrap { overflow-x: auto; }
 .msg { min-height: 1.2em; }

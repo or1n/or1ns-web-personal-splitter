@@ -18,9 +18,9 @@ const ev = () => S.events.find((e) => e.id === cur) || null;
 const status = (t) => { const el = $("#status"); if (el) el.textContent = t; };
 
 // Profiles: one set of events per profile (splitter.json is "main"; the rest sit in profiles/<name>/).
-const profile = new URLSearchParams(location.search).get("profile") || "main";
+const profile = new URLSearchParams(location.search).get("profile") || await fetch("/api/profiles").then((r) => r.json()).then((j) => j.default || "main").catch(() => "main");
 const Q = "?profile=" + encodeURIComponent(profile);
-const goProfile = (name) => { const u = new URL(location.href); if (name === "main") u.searchParams.delete("profile"); else u.searchParams.set("profile", name); location.href = u.href; };
+const goProfile = (name) => { const u = new URL(location.href); u.searchParams.set("profile", name); location.href = u.href; };
 async function drawProfiles() {
   const pick = /** @type {HTMLSelectElement} */ ($("#profile-pick"));
   try { const names = (await (await fetch("/api/profiles")).json()).profiles; fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === profile}>${n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
@@ -123,7 +123,7 @@ function formView(e) {
       <div id="payers" ?hidden=${!payers}>${e.people.map((p) => html`<label class="field">${p.name} paid <input data-payer=${p.id} type="number" step="0.01" min="0" ${sty("width:7rem")} .value=${String(payers?.[p.id] ?? "")}></label>`)}</div>
       <label class="field">Split <select name="mode">${[["equal", "Equally"], ["percent", "By percentage"], ["shares", "By shares"], ["exact", "Exact amounts"]].map(([k, l]) => html`<option value=${k} ?selected=${mode === k}>${l}</option>`)}</select></label></div>
     <div class="people-grid" id="who"><strong>In</strong><strong>Person</strong><strong id="who-h">${mode === "percent" ? "%" : mode === "shares" ? "Shares" : mode === "exact" ? "Amount" : ""}</strong>
-      ${e.people.map((p) => html`<input type="checkbox" data-in=${p.id} ?checked=${p.id in who}><span>${p.name}</span><input data-val=${p.id} type="number" step="any" min="0" .value=${String(who[p.id] ?? "")} ?hidden=${mode === "equal"}>`)}</div>
+      ${e.people.map((p) => html`<input type="checkbox" aria-label=${p.name} data-in=${p.id} ?checked=${p.id in who}><span>${p.name}</span><input data-val=${p.id} aria-label=${p.name + " amount"} type="number" step="any" min="0" .value=${String(who[p.id] ?? "")} ?hidden=${mode === "equal"}>`)}</div>
     <div class="row"><button class="btn" type="submit">${edit ? "Save changes" : "Add expense"}</button>${edit ? html`<button class="btn btn--ghost" id="f-cancel" type="button">Cancel</button>` : ""}</div></form>`;
 }
 
