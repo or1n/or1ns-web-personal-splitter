@@ -27,6 +27,8 @@ All screenshots use the built-in example profile "jane-doe": a made-up weekend t
 
 **Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files.
 
+**Coding methods.** Settling maths in plain modules with tests, many currencies, one versioned JSON file per profile.
+
 <!-- showcase:end -->
 
 Split the costs of a trip or an event between people, in any currency. Open http://localhost:8780/splitter/ (the Personal suite; `Start Splitter.cmd` starts it).
