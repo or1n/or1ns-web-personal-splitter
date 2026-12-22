@@ -46,6 +46,12 @@ Expense Splitter: the demo trip of profile jane-doe.
 
 <img src="docs/screenshots/splitter.png" width="900" alt="Expense Splitter">
 
+Wide screens: the same page at 1440 and 3840 wide.
+
+<img src="docs/screenshots/splitter-1440.png" width="900" alt="Expense Splitter at 1440 wide">
+
+<img src="docs/screenshots/splitter-3840.png" width="900" alt="Expense Splitter at 3840 wide">
+
 ## Features
 
 ### Event and people
