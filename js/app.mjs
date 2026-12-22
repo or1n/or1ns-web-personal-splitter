@@ -3,6 +3,7 @@ import { cents, fromCents, owed, paid, rateOf, balances, settle, shareTotals, by
 import { html, draw, fresh, sty } from "/shared/js/view.mjs";
 import { ask } from "/shared/js/dialog.mjs";
 import { startLoad } from "/shared/js/loader.mjs";
+import { showPageError } from "/shared/js/data-states.mjs";
 import { toast, initFeedback } from "/shared/js/feedback.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
@@ -183,4 +184,4 @@ function bindEvent(e) {
 
 initFeedback(); drawProfiles();
 { const ld = startLoad({ label: "Splitter" }); ld.step("Reading your events", 0, 1, "Server: reading your saved events");
-  load().then(() => ld.done()).catch((e) => { ld.fail(e); status("Error: " + e.message); }); }
+  load().then(() => ld.done()).catch((e) => { ld.fail(e); status("Error: " + e.message); showPageError(e, { message: "Could not load your events" }); }); }
