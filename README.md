@@ -38,6 +38,14 @@ Split the costs of a trip or an event between people, in any currency. Open http
 - **Rates**: per event, in the currency you settle in. Type your own, or press "Get today's rates" (the page asks api.frankfurter.app, ECB rates, sending only currency codes). An expense can carry its own rate, which wins.
 - **Results**: who paid, their share and balance; the payments that settle everything (biggest debtor pays biggest creditor, at most n-1 payments); the same payments in another currency at a rate you give; totals by activity; CSV export.
 
+## Screenshots
+
+Dark theme, menu on the left, 1440 x 900. Demo profile jane-doe only; example email addresses are covered with black boxes.
+
+Expense Splitter: the demo trip of profile jane-doe.
+
+<img src="docs/screenshots/splitter.png" width="900" alt="Expense Splitter">
+
 ## Features
 
 ### Event and people
