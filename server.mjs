@@ -4,6 +4,7 @@ import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
 import { demoState } from "./js/demo.mjs";
+import { getRates } from "./lib/rates.mjs";
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
@@ -92,6 +93,7 @@ export const handler = async (req, res) => {
     if (blocked) return send(res, 403, { error: blocked });
     const url = new URL(req.url, "http://x");
     if (url.pathname.startsWith("/api/storage") && await storageRoutes(req, res, url.pathname, STORE, { send: (r, st, b) => send(r, st, b), readJson })) return;
+    if (url.pathname === "/api/rates" && req.method === "GET") return send(res, 200, { rates: await getRates({ to: url.searchParams.get("to"), from: url.searchParams.get("from") }) });
     if (url.pathname.startsWith("/api/")) return await api(req, res, url);
     if (url.pathname.startsWith("/shared/")) {
       const rel = decodeURIComponent(url.pathname.slice("/shared/".length));
@@ -100,7 +102,7 @@ export const handler = async (req, res) => {
     }
     let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
     if (!rel || rel.endsWith("/")) rel += "index.html";
-    if (/^(data|tests)\//.test(rel) || /^package(-lock)?\.json$/.test(rel) || /^server\.mjs$/.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
+    if (/^(data|lib|tests)\//.test(rel) || /^package(-lock)?\.json$/.test(rel) || /^server\.mjs$/.test(rel)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
     return await serveAppFile(req, res, ROOT, rel, SHARED);
   } catch (e) { return send(res, e.status || 500, { error: e.message }); }
 };

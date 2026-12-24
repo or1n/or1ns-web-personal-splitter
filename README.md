@@ -2,7 +2,7 @@
 
 **Splits trip and event costs fairly, in any currency**
 
-![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Attribution License](https://img.shields.io/badge/licence-Attribution-blue?style=flat-square)](LICENSE)
+![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 [What it does](#what-it-does) · [Features](#features) · [How it is built](#how-it-is-built) · [Run](#run) · [Security](#security) · [Credits](#credits-and-licence)
 
@@ -85,7 +85,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Back end** | Personal suite server on port 8780, plain `node:http`, no packages |
 | **Data** | One JSON state per profile, atomic and conflict-checked, with a daily backup; money in integer cents so parts always add up |
 | **Speed** | Fingerprinted files cached for a year, ETag revalidation (304), gzip and brotli |
-| **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; the only outside call is the optional rate lookup, made by the browser |
+| **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; the only outside call is the optional rate lookup, made by the server with currency codes only |
 | **Quality** | `node:test` files next to the code; type check, lint, raw-HTML and secret scan before every release |
 
 <details>
@@ -93,7 +93,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 <br>
 
 - **Exact money.** Amounts are integer cents; splits use the largest-remainder rule so parts always add up. All of it is pure functions in `js/calc.mjs` (`tests/calc.test.mjs`).
-- **The only outside call is made by the browser**, not the server: the rate lookup sends currency codes only. Everything else is local.
+- **The only outside call is made by the server**, not the server: the rate lookup sends currency codes only. Everything else is local.
 - **Whole-state saves.** The page posts the full state to `/api/state` with the `saved` stamp it read; the server cleans it, writes atomically one at a time and answers 409 if another tab saved first. A daily copy goes to `backups/`; the optional server copy comes from `shared/node/userdir.mjs` (Storage button).
 - **Old data moves over.** On first start a folder from the earlier name (`reiskas`) is copied into the new data folder.
 - **No build step, no packages:** lit-html through `shared/js/view.mjs`, `css/splitter.css` for what shared does not have.
@@ -124,7 +124,7 @@ Report a problem privately through this repository's GitHub security advisories.
 
 ## Credits and licence
 
-Code and design by or1n. Licensed under the [Attribution License](LICENSE); third-party material is listed in [CREDITS.md](CREDITS.md).
+Code and design by or1n, under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Third-party material is listed in [CREDITS.md](CREDITS.md) and keeps its own terms.
 
 <!-- shared:begin -->
 > [!NOTE]

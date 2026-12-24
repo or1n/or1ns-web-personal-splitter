@@ -1,1 +1,1 @@
-{ "name": "splitter", "private": true, "type": "module", "scripts": { "start": "node server.mjs", "test": "node tests/calc.test.mjs" } }
+{ "name": "splitter", "private": true, "license": "Apache-2.0", "type": "module", "scripts": { "start": "node server.mjs", "test": "node tests/calc.test.mjs" } }

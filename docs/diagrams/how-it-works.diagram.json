@@ -17,11 +17,11 @@
         },
         {
           "id": "n5",
-          "title": "Export / import",
+          "title": "Export",
           "role": "component",
           "row": 1,
           "lines": [
-            "JSON, no secrets"
+            "CSV by activity"
           ]
         }
       ]
@@ -34,7 +34,8 @@
           "role": "component",
           "row": 0,
           "lines": [
-            "guard, CSP, write checks"
+            "guard, CSP, write checks",
+            "exchange rates on request"
           ]
         },
         {

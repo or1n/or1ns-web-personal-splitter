@@ -157,7 +157,11 @@ function bindEvent(e) {
   $("#rates-get")?.addEventListener("click", async () => {
     const need = [...new Set(e.expenses.map((x) => x.currency).filter((c) => c !== e.currency))];
     try {
-      for (const c of need) { const j = await (await fetch(`https://api.frankfurter.app/latest?from=${c}&to=${e.currency}`)).json(); const r = j?.rates?.[e.currency]; if (r > 0 && !e.rates[c]?.manual) e.rates[c] = { rate: r, manual: false }; }
+      if (need.length) {
+        const r = await fetch(`/api/rates?to=${e.currency}&from=${need.join(",")}`), j = await r.json();
+        if (!r.ok) throw new Error(j.error);
+        for (const [c, rate] of Object.entries(j.rates)) if (!e.rates[c]?.manual) e.rates[c] = { rate, manual: false };
+      }
       touch();
     } catch { status(tl("couldNotGetRatesType")); }
   });
