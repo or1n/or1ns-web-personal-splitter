@@ -80,21 +80,35 @@ export function unbalanced(expense) {
   return false;
 }
 
-/** Every expense that counts, converted: { expense, total, paid, owed } in base cents, both sides adding up to total. */
+/**
+ * Every expense that counts, converted to base cents but NOT rounded: { expense, total, paid, owed }. Money is rounded once, on the
+ * totals (roundTo), the way a spreadsheet does it, so half cents do not pile up on whoever comes first in a split.
+ */
 function booked(event, rates, base) {
   const list = [], missing = [], invalid = [];
   for (const e of event.expenses || []) {
     if (unbalanced(e)) { invalid.push(e); continue; }
     const r = rateOf(e, rates, base);
     if (r == null) { missing.push(e); continue; }
-    const total = Math.round(cents(e.amount) * r);
-    list.push({ expense: e, total, paid: scaleTo(paid(e), total), owed: scaleTo(owed(e), total) });
+    const total = cents(e.amount) * r;
+    list.push({ expense: e, total, paid: scaleTo(paid(e), total), owed: scaleTo(exactOwed(e), total) });
   }
   return { list, missing, invalid };
 }
+/** The split as unrounded weights (equal parts, percents or shares; amounts for "exact"). */
+function exactOwed(e) {
+  const who = e.split?.who || {}, mode = e.split?.mode;
+  if (mode === "exact") return Object.fromEntries(Object.entries(who).map(([id, v]) => [id, cents(v)]));
+  return Object.fromEntries(Object.entries(who).map(([id, v]) => [id, mode === "percent" || mode === "shares" ? Math.max(0, Number(v) || 0) : 1]));
+}
 function scaleTo(map, total) {
-  const ids = Object.keys(map); if (!ids.length) return {};
-  const parts = apportion(total, ids.map((id) => map[id]));
+  const ids = Object.keys(map), all = ids.reduce((t, id) => t + map[id], 0);
+  return Object.fromEntries(ids.map((id) => [id, all > 0 ? (total * map[id]) / all : 0]));
+}
+/** Round a map of unrounded cents so the rounded values add up to the rounded sum. */
+export function roundTo(map) {
+  const ids = Object.keys(map), values = ids.map((id) => map[id]);
+  const parts = apportion(Math.round(values.reduce((t, v) => t + v, 0) + 1e-6), values);
   return Object.fromEntries(ids.map((id, i) => [id, parts[i]]));
 }
 const perPerson = (event) => Object.fromEntries((event.people || []).map((p) => [p.id, 0]));
@@ -102,16 +116,17 @@ const addTo = (out, map, sign = 1) => { for (const [id, c] of Object.entries(map
 
 /** Net balance per person in cents of the base currency: positive = is owed money, negative = owes. Also lists what was left out. */
 export function balances(event, rates = {}, base = "EUR") {
-  const net = perPerson(event), { list, missing, invalid } = booked(event, rates, base);
-  for (const b of list) { addTo(net, b.paid); addTo(net, b.owed, -1); }
+  const { missing, invalid } = booked(event, rates, base);
+  const net = perPerson(event);
+  addTo(net, paidTotals(event, rates, base)); addTo(net, shareTotals(event, rates, base), -1);
   return { net, missing, invalid };
 }
 
-/** What each person paid, in base cents (same rounding as the balance, so paid - share = balance). */
+/** What each person paid, in base cents (rounded the same way as the shares, so paid - share = balance). */
 export function paidTotals(event, rates = {}, base = "EUR") {
   const out = perPerson(event);
   for (const b of booked(event, rates, base).list) addTo(out, b.paid);
-  return out;
+  return roundTo(out);
 }
 
 /**
@@ -138,14 +153,14 @@ export function settle(net) {
 export function shareTotals(event, rates = {}, base = "EUR") {
   const out = perPerson(event);
   for (const b of booked(event, rates, base).list) addTo(out, b.owed);
-  return out;
+  return roundTo(out);
 }
 
 /** Totals per activity (holiday day, dinner, hotel) in base cents. */
 export function byActivity(event, rates = {}, base = "EUR", other = "Other") {
   const out = {};
   for (const b of booked(event, rates, base).list) { const k = b.expense.activity || other; out[k] = (out[k] ?? 0) + b.total; }
-  return out;
+  return roundTo(out);
 }
 
 /** Convert a settlement from the base into another currency at a rate (1 base = x other). */

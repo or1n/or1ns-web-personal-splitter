@@ -240,3 +240,5 @@ export const STRINGS = {
 // the PDF for the others
 Object.assign(STRINGS.en, { exportPdf: "Export PDF", what: "What", asPaid: "As paid", amountIn: "In {currency}", shareOf: "Share of {name}", allSettled: "Everything is settled", balance: "Balance", ratesUsed: "Exchange rates used: {rates}" });
 Object.assign(STRINGS.nl, { exportPdf: "PDF maken", what: "Wat", asPaid: "Betaald als", amountIn: "In {currency}", shareOf: "Aandeel van {name}", allSettled: "Alles is verrekend", balance: "Saldo", ratesUsed: "Gebruikte wisselkoersen: {rates}" });
+Object.assign(STRINGS.en, { perPerson: "Per person", allExpenses: "All expenses", roundedAtEnd: "Totals are rounded once, at the end, so lines may differ from a total by a cent" });
+Object.assign(STRINGS.nl, { perPerson: "Per persoon", allExpenses: "Alle uitgaven", roundedAtEnd: "Totalen worden één keer aan het eind afgerond, dus regels kunnen een cent van een totaal afwijken" });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { apportion, owed, paid, rateOf, balances, settle, shareTotals, byActivity, problems } from "../js/calc.mjs";
+import { apportion, owed, paid, rateOf, balances, settle, shareTotals, byActivity, paidTotals, problems } from "../js/calc.mjs";
 
 // apportion adds up exactly
 assert.deepEqual(apportion(100, [1, 1, 1]), [34, 33, 33]);
@@ -56,3 +56,24 @@ assert.ok(problems({ amount: 0, split: { mode: "equal", who: {} } }, []).length 
 assert.ok(problems({ amount: 10, paidBy: "a", split: { mode: "percent", who: { a: 60, b: 30 } } }, [{ id: "a" }, { id: "b" }]).some((x) => x.includes("90")));
 assert.deepEqual(problems({ amount: 10, paidBy: "a", split: { mode: "equal", who: { a: 1 } } }, [{ id: "a" }]), []);
 console.log("splitter calc tests passed");
+
+// Rounding is done once, on the totals, the way a spreadsheet does it: many half cents must not all land on the first person.
+{
+  const event = {
+    currency: "EUR", people: [{ id: "a", name: "A" }, { id: "b", name: "B" }],
+    expenses: Array.from({ length: 10 }, (_, i) => ({ id: "x" + i, amount: 0.01, currency: "EUR", paidBy: "b", split: { mode: "equal", who: { a: 1, b: 1 } } })),
+  };
+  assert.deepEqual(shareTotals(event, {}, "EUR"), { a: 5, b: 5 });
+  assert.deepEqual(balances(event, {}, "EUR").net, { a: -5, b: 5 });
+  assert.deepEqual(paidTotals(event, {}, "EUR"), { a: 0, b: 10 });
+}
+
+{
+  const event = {
+    currency: "EUR", people: [{ id: "a", name: "A" }, { id: "b", name: "B" }],
+    expenses: Array.from({ length: 30 }, (_, i) => ({ id: "x" + i, amount: 100, currency: "GMD", paidBy: "b", split: { mode: "equal", who: { a: 1, b: 1 } } })),
+  };
+  const rates = { GMD: 1 / 83 };
+  assert.equal(balances(event, rates, "EUR").net.a, -Math.round((30 * 100 * 100) / 83 / 2));
+  assert.equal(Object.values(byActivity(event, rates, "EUR")).reduce((s, v) => s + v, 0), Math.round((30 * 100 * 100) / 83));
+}
