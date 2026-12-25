@@ -6,6 +6,5 @@ import { STRINGS } from './i18n-strings.mjs';
 export const { t, i18n, locale, words } = appI18n(STRINGS);
 const patterns = [
   [/^Saved (.*)$/, (_, t) => `Opgeslagen ${t}`], [/^Not saved: (.*)$/, (_, t) => `Niet opgeslagen: ${t}`], [/^Error: (.*)$/, (_, t) => `Fout: ${t}`],
-  [/^Remove (.+)$/, (_, n) => `${n} verwijderen`],
 ];
 await startDomTranslation({ t, base: 'en', words, patterns, skip: ['.brand__game', 'h1', '.app-links', '.apps-menu'] });

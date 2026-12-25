@@ -1,5 +1,6 @@
 @echo off
 title Expense Splitter
-rem Expense Splitter lives in the Personal suite (port 8780): open its page, then start the suite.
-if /i not "%~1"=="/noopen" start "" http://localhost:8780/splitter/
-call "%~dp0..\..\personal\tray\Start Personal.cmd" /noopen
+rem Expense Splitter lives in the Personal suite (port 8780): start the suite; it opens the page once it answers.
+set "PAGE=splitter"
+if /i "%~1"=="/noopen" set "PAGE=/noopen"
+call "%~dp0..\..\personal\tray\Start Personal.cmd" %PAGE%

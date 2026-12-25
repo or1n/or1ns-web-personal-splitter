@@ -83,7 +83,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 | --- | --- |
 | **Front end** | Plain ES modules drawn with lit-html; Trusted Types and a strict Content-Security-Policy; styling from the shared library only; flat theme, English and Dutch |
 | **Back end** | Personal suite server on port 8780, plain `node:http`, no packages |
-| **Data** | One JSON state per profile, atomic and conflict-checked, with a daily backup; money in integer cents so parts always add up |
+| **Data** | One JSON state per profile in the `userdata` folder next to the checkout, atomic and conflict-checked, with a daily backup; money in integer cents so parts always add up |
 | **Speed** | Fingerprinted files cached for a year, ETag revalidation (304), gzip and brotli |
 | **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; the only outside call is the optional rate lookup, made by the server with currency codes only |
 | **Quality** | `node:test` files next to the code; type check, lint, raw-HTML and secret scan before every release |
@@ -93,9 +93,10 @@ Wide screens: the same page at 1440 and 3840 wide.
 <br>
 
 - **Exact money.** Amounts are integer cents; splits use the largest-remainder rule so parts always add up. All of it is pure functions in `js/calc.mjs` (`tests/calc.test.mjs`).
-- **The only outside call is made by the server**, not the server: the rate lookup sends currency codes only. Everything else is local.
+- **The only outside call is made by the server**, not by the page: the rate lookup sends currency codes only. Everything else is local.
+- **Nothing is bent to fit.** Payers, shares or amounts that do not add up are refused; a stored expense that does not add up is left out of the totals and named. An expense's own rate remembers which currency it was into.
 - **Whole-state saves.** The page posts the full state to `/api/state` with the `saved` stamp it read; the server cleans it, writes atomically one at a time and answers 409 if another tab saved first. A daily copy goes to `backups/`; the optional server copy comes from `shared/node/userdir.mjs` (Storage button).
-- **Old data moves over.** On first start a folder from the earlier name (`reiskas`) is copied into the new data folder.
+- **Old data moves over.** On first start a folder from the earlier name (`reiskas`) is copied into the new data folder; nothing is overwritten or removed.
 - **No build step, no packages:** lit-html through `shared/js/view.mjs`, `css/splitter.css` for what shared does not have.
 
 </details>

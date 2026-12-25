@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 919 384" width="919" height="384" role="img" aria-label="Expense Splitter: how it works" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 922 384" width="922" height="384" role="img" aria-label="Expense Splitter: how it works" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>Expense Splitter: how it works</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
-<rect width="919" height="384" rx="14" fill="#0d1117"/>
+<rect width="922" height="384" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Expense Splitter: how it works</text>
 <text x="30" y="58" fill="#8b949e" font-size="13">Served by the Personal suite on 127.0.0.1:8780; data stays on this PC</text>
 <path d="M236 161L437.8 161" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M630.8 166L682.8 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M785.8 204L785.8 242" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M787.3 204L787.3 242" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M630.8 272L652.8 272L652.8 277L682.8 277" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
 <path d="M236 272L437.8 272" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
 <path d="M236 171L437.8 171" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="2 5" stroke-linecap="round" marker-start="url(#a)"/>
@@ -16,7 +16,7 @@
 <text x="42" y="189" fill="#8b949e" font-size="12">flat theme + loading screen</text>
 <rect x="30" y="242" width="206" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Export</text>
-<text x="42" y="287" fill="#8b949e" font-size="12">CSV by activity</text>
+<text x="42" y="287" fill="#8b949e" font-size="12">CSV of expenses</text>
 <rect x="437.84000000000003" y="128" width="193" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="449.84000000000003" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Shared suite server</text>
 <text x="449.84000000000003" y="173" fill="#8b949e" font-size="12">guard, CSP, write checks</text>
@@ -24,12 +24,12 @@
 <rect x="437.84000000000003" y="242" width="193" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="449.84000000000003" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Daily backup</text>
 <text x="449.84000000000003" y="287" fill="#8b949e" font-size="12">dated copies</text>
-<rect x="682.84" y="128" width="206" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<rect x="682.84" y="128" width="209" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="694.84" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">integer cents</text>
 <text x="694.84" y="173" fill="#8b949e" font-size="12">largest remainder split</text>
 <text x="694.84" y="189" fill="#8b949e" font-size="12">n-1 settle payments</text>
-<rect x="682.84" y="242" width="206" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="694.84" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">JSON files in AppData</text>
+<rect x="682.84" y="242" width="209" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="694.84" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">JSON files in userdata</text>
 <text x="694.84" y="287" fill="#8b949e" font-size="12">atomic write, schema number</text>
 <rect data-role="label" x="258" y="152" width="158" height="16" rx="4" fill="#0d1117"/><text x="337" y="164" text-anchor="middle" fill="#c9d1d9" font-size="11">save+stamp; 409 if stale</text>
 <rect x="30" y="321" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="332" fill="#8b949e" font-size="11">Part of the app</text>

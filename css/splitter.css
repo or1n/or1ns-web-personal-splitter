@@ -3,7 +3,6 @@
 .grid2 { display: grid; gap: var(--space-3, 1rem); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
 .people-grid { display: grid; gap: .35rem; grid-template-columns: auto 1fr 7rem; align-items: center; }
 .pos { color: var(--good, #2a7); } .neg { color: var(--bad, #c44); }
-.small { font-size: .85rem; }
 table { border-collapse: collapse; width: 100%; } th, td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(--border, #8883); } .num { text-align: right; font-variant-numeric: tabular-nums; }
 .msg { min-height: 1.2em; }
 .msg--bad { color: var(--bad, #c44); }
