@@ -2,6 +2,7 @@
 import { cents, fromCents, rateOf, ownRate, unbalanced, balances, paidTotals, settle, shareTotals, byActivity, problems, convertCents, rebase, withRate, upsert } from "./calc.mjs";
 import { createSaver, bindLeave, fitsKeepalive } from "/shared/js/saver.mjs";
 import { eventCsv } from "./csv.mjs";
+import { printEvent } from "./report.mjs";
 import { html, draw, fresh, repeat, live, sty } from "/shared/js/view.mjs";
 import { ask } from "/shared/js/dialog.mjs";
 import { startLoad } from "/shared/js/loader.mjs";
@@ -79,7 +80,7 @@ function render() {
   const top = html`<section class="ui-card ui-card--pad"><div class="cluster cluster--end">
     <label class="field">${tl("eventOrTrip")} <select id="ev-sel">${S.events.length ? repeat(S.events, (x) => x.id, (x) => html`<option value=${x.id} .selected=${live(x.id === cur)} data-no-translate>${x.name}</option>`) : html`<option>${tl("noneYet")}</option>`}</select></label>
     <button class="btn" id="ev-new" type="button">${tl("newEvent")}</button>
-    ${e ? html`<button class="btn btn--ghost" id="ev-del" type="button">${tl("deleteEvent")}</button><button class="btn btn--ghost" id="ev-csv" type="button">${tl("exportCsv")}</button>` : ""}
+    ${e ? html`<button class="btn btn--ghost" id="ev-del" type="button">${tl("deleteEvent")}</button><button class="btn btn--ghost" id="ev-csv" type="button">${tl("exportCsv")}</button><button class="btn" id="ev-pdf" type="button">${tl("exportPdf")}</button>` : ""}
   </div></section>`;
   const example = profile === "jane-doe" ? html`<section class="ui-card ui-card--pad"><p>${tl("exampleProfile")} <button class="btn btn--sm" id="own" type="button">${tl("startMyOwn")}</button></p></section>` : "";
   if (!e) { draw(html`${example}${top}<section class="ui-card ui-card--pad"><p>${tl("makeAnEventAHoliday")}</p></section>`, app); bindTop(); return; }
@@ -167,6 +168,7 @@ function bindTop() {
     if (!await ask({ title: tl("deleteEventNamed", { name: e.name }), text: tl("cannotBeUndone"), ok: tl("delete"), cancel: tl("cancel"), tone: "danger" })) return;
     S.events = S.events.filter((x) => x.id !== e.id); pick(S.events[0]?.id || null); save(); render();
   };
+  if ($("#ev-pdf")) $("#ev-pdf").onclick = () => { const e = ev(); if (e) printEvent(e, effRates(e)); };
   if ($("#ev-csv")) $("#ev-csv").onclick = () => {
     const e = ev();
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob(["\uFEFF" + eventCsv(e, effRates(e))], { type: "text/csv" }));

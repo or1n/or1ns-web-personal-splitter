@@ -236,3 +236,7 @@ export const STRINGS = {
     newProfile: "Nieuw profiel",
   },
 };
+
+// the PDF for the others
+Object.assign(STRINGS.en, { exportPdf: "Export PDF", what: "What", asPaid: "As paid", amountIn: "In {currency}", shareOf: "Share of {name}", allSettled: "Everything is settled", balance: "Balance", ratesUsed: "Exchange rates used: {rates}" });
+Object.assign(STRINGS.nl, { exportPdf: "PDF maken", what: "Wat", asPaid: "Betaald als", amountIn: "In {currency}", shareOf: "Aandeel van {name}", allSettled: "Alles is verrekend", balance: "Saldo", ratesUsed: "Gebruikte wisselkoersen: {rates}" });

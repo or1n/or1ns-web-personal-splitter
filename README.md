@@ -39,6 +39,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Who owes what** | Who paid, their share and balance. |
 | **Settle up** | The fewest payments that settle everything, also in another currency at a rate you give. |
 | **By activity** | Totals by activity, with CSV export. |
+| **PDF for the others** | Totals, who pays whom and every expense per activity, on A4. |
 | **Profiles** | Each profile keeps its own events. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`). |
 
 <details>
