@@ -35,7 +35,6 @@ export const STRINGS = {
     serverReading: "Server: reading your saved events",
     tripAndEventCostsSplit: "Trip and event costs, split fairly",
     eventOrTrip: "Event or trip",
-    noneYet: "none yet",
     newEvent: "New event",
     deleteEvent: "Delete event",
     exportCsv: "Export CSV",
@@ -152,7 +151,6 @@ export const STRINGS = {
     serverReading: "Server: je opgeslagen evenementen lezen",
     tripAndEventCostsSplit: "Kosten van een reis of evenement, eerlijk verdeeld",
     eventOrTrip: "Evenement of reis",
-    noneYet: "nog geen",
     newEvent: "Nieuw evenement",
     deleteEvent: "Evenement verwijderen",
     exportCsv: "CSV exporteren",
@@ -250,3 +248,7 @@ Object.assign(STRINGS.nl, { tripLanguage: "Taal van deze reis", dutchWording: "N
 Object.assign(STRINGS.nl, { what: "Omschrijving", activity: "Categorie", byActivity: "Per categorie", source: "Betaald uit", sources: "Geldbronnen", addASource: "Geldbron toevoegen",
   people: "Deelnemers", addAPerson: "Deelnemer toevoegen", person: "Naam", theirShare: "Aandeel", asPaid: "Oorspronkelijk bedrag", whoOwesWhat: "Wie krijgt of betaalt wat",
   eventOrTrip: "Reis of evenement", other: "Overig", dinnerHotelDay3: "Etentje, hotel, dag 3…", typeYourOwnRateWhat: ". Typ je eigen koers (wat je pas of het wisselkantoor rekende), of haal de koers van vandaag op." });
+
+// the list of saved splits
+Object.assign(STRINGS.en, { yourSplits: "Your splits", newSplit: "+ New split", showSplits: "Which splits to show", view_current: "Current", view_open: "Open", view_paid: "Paid", view_archived: "Archived", state_open: "Open", state_paid: "Paid", state_archived: "Archived", state: "State", search: "Search", open: "Open", shownBelow: "shown below", markPaid: "Mark as paid", notPaidYet: "Not paid yet", archive: "Archive", restore: "Restore", undo: "Undo", markedPaid: "{name} marked as paid", reopened: "{name} is open again", archived: "{name} archived", restored: "{name} restored" });
+Object.assign(STRINGS.nl, { yourSplits: "Jouw verdelingen", newSplit: "+ Nieuwe verdeling", showSplits: "Welke verdelingen", view_current: "Actueel", view_open: "Open", view_paid: "Betaald", view_archived: "Gearchiveerd", state_open: "Open", state_paid: "Betaald", state_archived: "Gearchiveerd", state: "Status", search: "Zoeken", open: "Openen", shownBelow: "hieronder", markPaid: "Als betaald markeren", notPaidYet: "Nog niet betaald", archive: "Archiveren", restore: "Terugzetten", undo: "Ongedaan maken", markedPaid: "{name} als betaald gemarkeerd", reopened: "{name} staat weer open", archived: "{name} gearchiveerd", restored: "{name} teruggezet" });

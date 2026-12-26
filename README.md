@@ -32,6 +32,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 | Feature | What you get |
 | --- | --- |
+| **Your splits** | Every split in one list with search; mark one as paid, archive it, restore it (each with Undo). Views: current, open, paid, archived. |
 | **Event and people** | An event with people and sources such as card, cash or a shared account. |
 | **Currencies** | Rates per event in the currency you settle in: type your own, or press "Get today's rates" for ECB rates. An expense can carry its own rate, which wins. |
 | **Add an expense** | What, date, activity, amount, currency and who paid (one person or several), split equally, by percentage, by shares or by exact amounts. The page says in words what does not add up. |

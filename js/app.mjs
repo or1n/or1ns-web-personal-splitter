@@ -12,6 +12,7 @@ import { t, locale as suiteLocale, forLang } from "./i18n.mjs";
 import { inLanguage, DUTCH_FIELDS } from "./language.mjs";
 import { LANGUAGES } from "/shared/js/i18n.mjs";
 import { segmented } from "/shared/js/segmented.mjs";
+import { statusOf, listSplits, lastDay, VIEWS } from "./splits.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
 const $ = (s, r = document) => r.querySelector(s);
@@ -27,6 +28,7 @@ const money = (c, cur) => { try { return new Intl.NumberFormat(locale(), { style
 let S = { base: "EUR", rates: {}, events: [], saved: null };
 let cur = null, edit = null, msg = "", loaded = false, formKey = 0, rateNote = "", gettingRates = false;
 const ev = () => S.events.find((e) => e.id === cur) || null;
+let view = VIEWS.includes(localStorage.getItem("splitter.view")) ? localStorage.getItem("splitter.view") : "current", search = "";
 const resetForm = () => { edit = null; msg = ""; formKey++; };
 const pick = (id) => { cur = id; rateNote = ""; localStorage.setItem("splitter.event", id || ""); resetForm(); };
 const code = (v) => { const c = String(v || "").trim().toUpperCase(); return /^[A-Z]{3}$/.test(c) ? c : null; };
@@ -88,13 +90,24 @@ function render() {
   app.toggleAttribute("data-no-translate", !!e?.lang);
   const lang = e?.lang || (document.documentElement.lang === "nl" ? "nl" : "en"), v = e && inLanguage(e, e.lang);
   const top = html`<section class="ui-card ui-card--pad"><div class="cluster cluster--end">
-    <label class="field">${tl("eventOrTrip")} <select id="ev-sel">${S.events.length ? repeat(S.events, (x) => x.id, (x) => html`<option value=${x.id} .selected=${live(x.id === cur)} data-no-translate>${x.name}</option>`) : html`<option>${tl("noneYet")}</option>`}</select></label>
-    <button class="btn" id="ev-new" type="button">${tl("newEvent")}</button>
+    ${e ? html`<strong data-no-translate>${e.name}</strong> ${statusChip(e)}
+      <button class="btn" id="ev-paid" type="button">${e.paidOn ? tl("notPaidYet") : tl("markPaid")}</button>
+      <button class="btn btn--ghost" id="ev-arch" type="button">${e.closed ? tl("restore") : tl("archive")}</button>` : ""}
     ${e ? segmented({ label: tl("tripLanguage"), value: lang, options: LANGUAGES.map((l) => ({ value: l.code, title: l.name, text: l.name })), onChange: (next) => { e.lang = next; save(); render(); } }) : ""}
     ${e ? html`<button class="btn btn--ghost" id="ev-del" type="button">${tl("deleteEvent")}</button><button class="btn btn--ghost" id="ev-csv" type="button">${tl("exportCsv")}</button><button class="btn" id="ev-pdf" type="button">${tl("exportPdf")}</button>` : ""}
   </div></section>`;
   const example = profile === "jane-doe" ? html`<section class="ui-card ui-card--pad"><p>${tl("exampleProfile")} <button class="btn btn--sm" id="own" type="button">${tl("startMyOwn")}</button></p></section>` : "";
-  if (!e) { draw(html`${example}${top}<section class="ui-card ui-card--pad"><p>${tl("makeAnEventAHoliday")}</p></section>`, app); bindTop(); return; }
+  const rows = listSplits(S.events, { view, q: search });
+  const list = html`<section class="ui-card ui-card--pad"><h2>${tl("yourSplits")} <span class="muted small">${S.events.length}</span></h2>
+    <div class="cluster cluster--end">
+      ${segmented({ label: tl("showSplits"), value: view, options: VIEWS.map((id) => { const text = ({ current: tl("view_current"), open: tl("view_open"), paid: tl("view_paid"), archived: tl("view_archived") })[id]; return { value: id, text, title: text }; }), onChange: (next) => { view = next; localStorage.setItem("splitter.view", next); render(); } })}
+      <label class="field">${tl("search")} <input id="ev-q" type="search" maxlength="60" .value=${live(search)} @input=${(x) => { search = x.target.value; render(); }}></label>
+      <button class="btn" id="ev-new" type="button">${tl("newSplit")}</button>
+    </div>
+    <div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("eventOrTrip")}</th><th>${tl("date")}</th><th>${tl("people")}</th><th class="num">${tl("total")}</th><th>${tl("state")}</th><th></th></tr></thead><tbody>
+      ${rows.length ? repeat(rows, (x) => x.id, (x) => html`<tr><td data-no-translate>${x.name}</td><td data-no-translate>${lastDay(x)}</td><td data-no-translate>${x.people.map((p) => p.name).join(", ")}</td><td class="num">${money(totalOf(x), x.currency)}</td><td>${statusChip(x)}</td><td>${x.id === cur ? html`<span class="muted small">${tl("shownBelow")}</span>` : html`<button class="btn btn--ghost btn--sm" type="button" @click=${() => { pick(x.id); render(); }}>${tl("open")}</button>`}</td></tr>`) : html`<tr><td colspan="6" class="muted">${tl("nothingYet")}</td></tr>`}
+    </tbody></table></div></section>`;
+  if (!e) { draw(html`${example}${list}${top}<section class="ui-card ui-card--pad"><p>${tl("makeAnEventAHoliday")}</p></section>`, app); bindTop(); return; }
   const rates = effRates(e), { net, missing, invalid } = balances(e, rates, e.currency), tx = settle(net), shares = shareTotals(e, rates, e.currency), acts = byActivity(v, rates, e.currency, tl("other"));
   const person = (id) => e.people.find((p) => p.id === id)?.name || "?";
   const paidTot = paidTotals(e, rates, e.currency);
@@ -102,7 +115,7 @@ function render() {
   const usedCur = [...new Set(e.expenses.map((x) => x.currency).filter((c) => c !== e.currency))];
   const sorted = [...v.expenses].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const actRows = Object.entries(acts).sort((a, b) => b[1] - a[1]);
-  draw(html`${example}${top}
+  draw(html`${example}${list}${top}
   <div class="grid2">
     <section class="ui-card ui-card--pad"><h2>${tl("people")}</h2>
       <div class="cluster cluster--end">${repeat(e.people, (p) => p.id, (p) => html`<span class="chip chip--pill chip--tag"><span data-no-translate>${p.name}</span><button type="button" data-rm-person=${p.id} aria-label=${tl("removeName", { name: p.name })}>×</button></span>`)}</div>
@@ -139,6 +152,12 @@ function render() {
   bindTop(); bindEvent(e);
 }
 
+const totalOf = (x) => Object.values(byActivity(x, effRates(x), x.currency, "")).reduce((sum, v) => sum + v, 0);
+function statusChip(e) {
+  const state = statusOf(e);
+  return html`<span class="chip chip--pill chip--tag">${({ open: tl("state_open"), paid: tl("state_paid"), archived: tl("state_archived") })[state]}${e.paidOn ? html` <span data-no-translate>${e.paidOn}</span>` : ""}</span>`;
+}
+
 function formView(e) {
   const x = edit ? e.expenses.find((y) => y.id === edit) : null;
   const who = x?.split?.who || Object.fromEntries(e.people.map((p) => [p.id, 1]));
@@ -169,7 +188,13 @@ function formView(e) {
 
 function bindTop() {
   if ($("#own")) $("#own").onclick = () => goProfile("main");
-  if ($("#ev-sel")) $("#ev-sel").onchange = (x) => { pick(/** @type {any} */ (x.target).value); render(); };
+  const change = (e, set, done) => {
+    const before = { closed: e.closed, paidOn: e.paidOn };
+    set(e); save(); render();
+    toast(done, { action: { label: tl("undo"), run: () => { Object.assign(e, before); save(); render(); } } });
+  };
+  if ($("#ev-paid")) $("#ev-paid").onclick = () => { const e = ev(); if (e) change(e, (x) => { x.paidOn = x.paidOn ? "" : localDate(); }, e.paidOn ? tl("reopened", { name: e.name }) : tl("markedPaid", { name: e.name })); };
+  if ($("#ev-arch")) $("#ev-arch").onclick = () => { const e = ev(); if (e) change(e, (x) => { x.closed = !x.closed; }, e.closed ? tl("restored", { name: e.name }) : tl("archived", { name: e.name })); };
   $("#ev-new").onclick = async () => {
     const name = String(await ask({ title: tl("newEvent"), input: { label: tl("nameOfTheEventOr"), value: "" }, cancel: tl("cancel") }) || "").trim(); if (!name) return;
     const typed = await ask({ title: tl("newEvent"), input: { label: tl("currencyToSettleIn"), value: S.base || "EUR" }, cancel: tl("cancel") }); if (typed === null) return;
