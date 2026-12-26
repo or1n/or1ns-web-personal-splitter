@@ -8,10 +8,17 @@ import { ask } from "/shared/js/dialog.mjs";
 import { startLoad } from "/shared/js/loader.mjs";
 import { showPageError } from "/shared/js/data-states.mjs";
 import { toast, initFeedback } from "/shared/js/feedback.mjs";
-import { t as tl, locale } from "./i18n.mjs";
+import { t, locale as suiteLocale, forLang } from "./i18n.mjs";
+import { inLanguage, DUTCH_FIELDS } from "./language.mjs";
+import { LANGUAGES } from "/shared/js/i18n.mjs";
+import { segmented } from "/shared/js/segmented.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
 const $ = (s, r = document) => r.querySelector(s);
+// the open trip's own language wins over the suite's
+const words = () => { const lang = ev()?.lang; return lang ? forLang(lang) : { t, locale: suiteLocale }; };
+const tl = (key, params) => words().t(key, params);
+const locale = () => words().locale();
 const uid = () => Math.random().toString(36).slice(2, 10);
 const HDR = { "Content-Type": "application/json", "x-splitter-app": "1" };
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "TRY", "THB", "IDR", "MXN", "BRL", "ZAR", "CNY", "HKD", "KRW", "NZD", "SGD", "MYR", "PHP", "INR", "VND", "AED", "MAD"];
@@ -77,19 +84,23 @@ const effRates = (e) => Object.fromEntries(Object.entries(e.rates || {}).map(([k
 
 function render() {
   const e = ev(), app = $("#app");
+  // a trip with its own language is left alone by the page-wide translation
+  app.toggleAttribute("data-no-translate", !!e?.lang);
+  const lang = e?.lang || (document.documentElement.lang === "nl" ? "nl" : "en"), v = e && inLanguage(e, e.lang);
   const top = html`<section class="ui-card ui-card--pad"><div class="cluster cluster--end">
     <label class="field">${tl("eventOrTrip")} <select id="ev-sel">${S.events.length ? repeat(S.events, (x) => x.id, (x) => html`<option value=${x.id} .selected=${live(x.id === cur)} data-no-translate>${x.name}</option>`) : html`<option>${tl("noneYet")}</option>`}</select></label>
     <button class="btn" id="ev-new" type="button">${tl("newEvent")}</button>
+    ${e ? segmented({ label: tl("tripLanguage"), value: lang, options: LANGUAGES.map((l) => ({ value: l.code, title: l.name, text: l.name })), onChange: (next) => { e.lang = next; save(); render(); } }) : ""}
     ${e ? html`<button class="btn btn--ghost" id="ev-del" type="button">${tl("deleteEvent")}</button><button class="btn btn--ghost" id="ev-csv" type="button">${tl("exportCsv")}</button><button class="btn" id="ev-pdf" type="button">${tl("exportPdf")}</button>` : ""}
   </div></section>`;
   const example = profile === "jane-doe" ? html`<section class="ui-card ui-card--pad"><p>${tl("exampleProfile")} <button class="btn btn--sm" id="own" type="button">${tl("startMyOwn")}</button></p></section>` : "";
   if (!e) { draw(html`${example}${top}<section class="ui-card ui-card--pad"><p>${tl("makeAnEventAHoliday")}</p></section>`, app); bindTop(); return; }
-  const rates = effRates(e), { net, missing, invalid } = balances(e, rates, e.currency), tx = settle(net), shares = shareTotals(e, rates, e.currency), acts = byActivity(e, rates, e.currency, tl("other"));
+  const rates = effRates(e), { net, missing, invalid } = balances(e, rates, e.currency), tx = settle(net), shares = shareTotals(e, rates, e.currency), acts = byActivity(v, rates, e.currency, tl("other"));
   const person = (id) => e.people.find((p) => p.id === id)?.name || "?";
   const paidTot = paidTotals(e, rates, e.currency);
   const total = Object.values(acts).reduce((t, v) => t + v, 0);
   const usedCur = [...new Set(e.expenses.map((x) => x.currency).filter((c) => c !== e.currency))];
-  const sorted = [...e.expenses].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const sorted = [...v.expenses].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const actRows = Object.entries(acts).sort((a, b) => b[1] - a[1]);
   draw(html`${example}${top}
   <div class="grid2">
@@ -97,7 +108,7 @@ function render() {
       <div class="cluster cluster--end">${repeat(e.people, (p) => p.id, (p) => html`<span class="chip chip--pill chip--tag"><span data-no-translate>${p.name}</span><button type="button" data-rm-person=${p.id} aria-label=${tl("removeName", { name: p.name })}>×</button></span>`)}</div>
       <form id="f-person" class="cluster cluster--end"><label class="field">${tl("addAPerson")} <input id="p-name" maxlength="40" required></label><button class="btn" type="submit">${tl("add")}</button></form>
       <h2>${tl("sources")}</h2><p class="small muted">${tl("whereTheMoneyCameFrom")}</p>
-      <div class="cluster cluster--end">${repeat(e.sources, (s) => s.id, (s) => html`<span class="chip chip--pill chip--tag"><span data-no-translate>${s.name}</span><button type="button" data-rm-source=${s.id} aria-label=${tl("removeName", { name: s.name })}>×</button></span>`)}</div>
+      <div class="cluster cluster--end">${repeat(v.sources, (s) => s.id, (s) => html`<span class="chip chip--pill chip--tag"><span data-no-translate>${s.name}</span><button type="button" data-rm-source=${s.id} aria-label=${tl("removeName", { name: s.name })}>×</button></span>`)}</div>
       <form id="f-source" class="cluster cluster--end"><label class="field">${tl("addASource")} <input id="s-name" maxlength="40" required></label><button class="btn" type="submit">${tl("add")}</button></form>
     </section>
     <section class="ui-card ui-card--pad"><h2>${tl("currencyAndExchangeRates")}</h2>
@@ -110,12 +121,12 @@ function render() {
       <button class="btn btn--ghost" id="rates-get" type="button" ?disabled=${gettingRates} aria-busy=${gettingRates ? "true" : "false"} title="${tl("asksApiFrankfurterAppEuropean")}">${gettingRates ? tl("gettingRates") : tl("getTodaySRates")}</button>` : html`<p class="muted">${tl("everyExpenseIsIn")} ${e.currency}.</p>`}
       <p class="small muted" role="status">${rateNote}</p>
       ${missing.length ? html`<p class="msg msg--bad">${missing.length} ${tl("expenseSHaveNoRate")}</p>` : ""}
-      ${invalid.length ? html`<p class="msg msg--bad">${invalid.length} ${tl("expenseSUnbalanced")} <span data-no-translate>${invalid.map((x) => x.title).join(", ")}</span></p>` : ""}
+      ${invalid.length ? html`<p class="msg msg--bad">${invalid.length} ${tl("expenseSUnbalanced")} <span data-no-translate>${invalid.map((x) => v.expenses.find((y) => y.id === x.id)?.title || x.title).join(", ")}</span></p>` : ""}
     </section>
   </div>
   <section class="ui-card ui-card--pad"><h2>${edit ? tl("changeTheExpense") : tl("addAnExpense")}</h2>${repeat([formKey], (k) => k, () => formView(e))}<p class=${"msg " + (msg ? "msg--bad" : "")} id="f-msg" role="alert">${msg}</p></section>
   <section class="ui-card ui-card--pad"><h2>${tl("expenses")} <span class="muted small">${e.expenses.length} · ${money(total, e.currency)}</span></h2><div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("date")}</th><th>${tl("what")}</th><th>${tl("activity")}</th><th>${tl("source")}</th><th>${tl("paidBy")}</th><th class="num">${tl("amount")}</th><th class="num">${tl("inCurrency", { cur: e.currency })}</th><th></th></tr></thead><tbody>
-    ${sorted.length ? repeat(sorted, (x) => x.id, (x) => { const r = rateOf(x, rates, e.currency); return html`<tr><td data-no-translate>${x.date}</td><td data-no-translate>${x.title}</td><td data-no-translate>${x.activity}</td><td data-no-translate>${e.sources.find((s) => s.id === x.source)?.name || ""}</td><td data-no-translate>${typeof x.paidBy === "string" ? person(x.paidBy) : Object.keys(x.paidBy).map(person).join(", ")}</td><td class="num">${money(cents(x.amount), x.currency)}</td><td class="num">${unbalanced(x) ? html`<span class="neg">${tl("doesNotAddUp")}</span>` : r == null ? html`<span class="neg">${tl("noRate")}</span>` : money(Math.round(cents(x.amount) * r), e.currency)}</td><td><button class="btn btn--ghost btn--sm" data-edit=${x.id} type="button">${tl("edit")}</button> <button class="btn btn--ghost btn--sm" data-del=${x.id} type="button">${tl("delete")}</button></td></tr>`; }) : html`<tr><td colspan="8" class="muted">${tl("noExpensesYet")}</td></tr>`}
+    ${sorted.length ? repeat(sorted, (x) => x.id, (x) => { const r = rateOf(x, rates, e.currency); return html`<tr><td data-no-translate>${x.date}</td><td data-no-translate>${x.title}</td><td data-no-translate>${x.activity}</td><td data-no-translate>${v.sources.find((s) => s.id === x.source)?.name || ""}</td><td data-no-translate>${typeof x.paidBy === "string" ? person(x.paidBy) : Object.keys(x.paidBy).map(person).join(", ")}</td><td class="num">${money(cents(x.amount), x.currency)}</td><td class="num">${unbalanced(x) ? html`<span class="neg">${tl("doesNotAddUp")}</span>` : r == null ? html`<span class="neg">${tl("noRate")}</span>` : money(Math.round(cents(x.amount) * r), e.currency)}</td><td><button class="btn btn--ghost btn--sm" data-edit=${x.id} type="button">${tl("edit")}</button> <button class="btn btn--ghost btn--sm" data-del=${x.id} type="button">${tl("delete")}</button></td></tr>`; }) : html`<tr><td colspan="8" class="muted">${tl("noExpensesYet")}</td></tr>`}
   </tbody></table></div></section>
   <div class="grid2">
     <section class="ui-card ui-card--pad"><h2>${tl("whoOwesWhat")}</h2><div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("person")}</th><th class="num">${tl("paid")}</th><th class="num">${tl("theirShare")}</th><th class="num">${tl("balance")}</th></tr></thead><tbody>
@@ -149,6 +160,10 @@ function formView(e) {
       <label class="field">${tl("split")} <select name="mode">${[["equal", tl("equally")], ["percent", tl("byPercentage")], ["shares", tl("byShares")], ["exact", tl("exactAmounts")]].map(([k, l]) => html`<option value=${k} ?selected=${mode === k}>${l}</option>`)}</select></label></div>
     <div class="people-grid" id="who"><strong>${tl("in")}</strong><strong>${tl("person")}</strong><strong id="who-h">${mode === "percent" ? "%" : mode === "shares" ? tl("shares") : mode === "exact" ? tl("amount") : ""}</strong>
       ${repeat(e.people, (p) => p.id, (p) => html`<input type="checkbox" aria-label=${p.name} data-in=${p.id} ?checked=${p.id in who} data-no-translate><span data-no-translate>${p.name}</span><input data-val=${p.id} aria-label=${tl("amountOf", { name: p.name })} type="number" step="any" min="0" .value=${String(who[p.id] ?? "")} ?hidden=${mode === "equal"}>`)}</div>
+    <details ?open=${e.lang === "nl"}><summary>${tl("dutchWording")}</summary><div class="cluster cluster--end">
+      <label class="field">${tl("whatNl")} <input name="titleNl" maxlength="120" .value=${x?.titleNl || ""}></label>
+      <label class="field">${tl("activityNl")} <input name="activityNl" maxlength="60" .value=${x?.activityNl || ""}></label>
+      <label class="field">${tl("noteNl")} <input name="noteNl" maxlength="200" .value=${x?.noteNl || ""}></label></div></details>
     <div class="cluster cluster--end"><button class="btn" type="submit">${edit ? tl("saveChanges") : tl("addExpense")}</button>${edit ? html`<button class="btn btn--ghost" id="f-cancel" type="button">${tl("cancel")}</button>` : ""}</div></form>`;
 }
 
@@ -171,7 +186,7 @@ function bindTop() {
   if ($("#ev-pdf")) $("#ev-pdf").onclick = () => { const e = ev(); if (e) printEvent(e, effRates(e)); };
   if ($("#ev-csv")) $("#ev-csv").onclick = () => {
     const e = ev();
-    const a = document.createElement("a"), url = URL.createObjectURL(new Blob(["\uFEFF" + eventCsv(e, effRates(e))], { type: "text/csv" }));
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob(["\uFEFF" + eventCsv(inLanguage(e, e.lang), effRates(e))], { type: "text/csv" }));
     a.href = url; a.download = e.name.replace(/[^\w-]+/g, "_") + ".csv"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -217,6 +232,7 @@ function bindEvent(e) {
     if (paidBy === "*") { paidBy = {}; f.querySelectorAll("[data-payer]").forEach((i) => { if (Number(i.value) > 0) paidBy[i.dataset.payer] = Number(i.value); }); }
     const old = e.expenses.find((y) => y.id === edit);
     const draft = { id: edit || uid(), title: f.title.value.trim(), date: f.date.value, activity: f.activity.value.trim(), source: f.source.value, amount: Number(f.amount.value), currency: f.currency.value.trim().toUpperCase(), rate: null, note: old?.note || "", paidBy, split: { mode: f.mode.value, who } };
+    for (const nl of Object.values(DUTCH_FIELDS)) { const value = f[nl].value.trim(); if (value) draft[nl] = value; }
     const bad = problems(draft, e.people, tl);
     if (bad.length) { msg = bad.join(" "); render(); return; }
     e.expenses = upsert(e.expenses, withRate(draft, Number(f.rate.value), old, e.currency));

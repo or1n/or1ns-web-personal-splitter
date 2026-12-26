@@ -242,3 +242,11 @@ Object.assign(STRINGS.en, { exportPdf: "Export PDF", what: "What", asPaid: "As p
 Object.assign(STRINGS.nl, { exportPdf: "PDF maken", what: "Wat", asPaid: "Betaald als", amountIn: "In {currency}", shareOf: "Aandeel van {name}", allSettled: "Alles is verrekend", balance: "Saldo", ratesUsed: "Gebruikte wisselkoersen: {rates}" });
 Object.assign(STRINGS.en, { perPerson: "Per person", allExpenses: "All expenses", roundedAtEnd: "Totals are rounded once, at the end, so lines may differ from a total by a cent" });
 Object.assign(STRINGS.nl, { perPerson: "Per persoon", allExpenses: "Alle uitgaven", roundedAtEnd: "Totalen worden één keer aan het eind afgerond, dus regels kunnen een cent van een totaal afwijken" });
+
+// a trip's own language, and its Dutch wording
+Object.assign(STRINGS.en, { tripLanguage: "Trip language", dutchWording: "Dutch wording (shown when the trip is in Dutch)", whatNl: "Description in Dutch", activityNl: "Category in Dutch", noteNl: "Note in Dutch" });
+Object.assign(STRINGS.nl, { tripLanguage: "Taal van deze reis", dutchWording: "Nederlandse tekst (zichtbaar als de reis op Nederlands staat)", whatNl: "Omschrijving in het Nederlands", activityNl: "Categorie in het Nederlands", noteNl: "Notitie in het Nederlands" });
+// wording as Dutch cost-splitting is usually written
+Object.assign(STRINGS.nl, { what: "Omschrijving", activity: "Categorie", byActivity: "Per categorie", source: "Betaald uit", sources: "Geldbronnen", addASource: "Geldbron toevoegen",
+  people: "Deelnemers", addAPerson: "Deelnemer toevoegen", person: "Naam", theirShare: "Aandeel", asPaid: "Oorspronkelijk bedrag", whoOwesWhat: "Wie krijgt of betaalt wat",
+  eventOrTrip: "Reis of evenement", other: "Overig", dinnerHotelDay3: "Etentje, hotel, dag 3…", typeYourOwnRateWhat: ". Typ je eigen koers (wat je pas of het wisselkantoor rekende), of haal de koers van vandaag op." });

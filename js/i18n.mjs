@@ -3,7 +3,7 @@
 import { appI18n, startDomTranslation } from '/shared/js/i18n-app.mjs';
 import { STRINGS } from './i18n-strings.mjs';
 
-export const { t, i18n, locale, words } = appI18n(STRINGS);
+export const { t, i18n, locale, forLang, words } = appI18n(STRINGS);
 const patterns = [
   [/^Saved (.*)$/, (_, t) => `Opgeslagen ${t}`], [/^Not saved: (.*)$/, (_, t) => `Niet opgeslagen: ${t}`], [/^Error: (.*)$/, (_, t) => `Fout: ${t}`],
 ];

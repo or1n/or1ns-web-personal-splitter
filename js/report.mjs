@@ -1,12 +1,13 @@
 // The PDF you can hand to the others: what was spent, who paid, everyone's share and who pays whom.
 import { cents, fromCents, rateOf, unbalanced, balances, paidTotals, settle, shareTotals, byActivity, owed } from "./calc.mjs";
 import { printReport } from "/shared/js/report-sheet.mjs";
-import { t as tl, locale } from "./i18n.mjs";
+import { t, locale as suiteLocale, forLang } from "./i18n.mjs";
+import { inLanguage } from "./language.mjs";
 
-const money = (c, cur) => { try { return new Intl.NumberFormat(locale(), { style: "currency", currency: cur }).format(fromCents(c)); } catch { return fromCents(c).toFixed(2) + " " + cur; } };
+const moneyIn = (locale) => (c, cur) => { try { return new Intl.NumberFormat(locale(), { style: "currency", currency: cur }).format(fromCents(c)); } catch { return fromCents(c).toFixed(2) + " " + cur; } };
 
 /** One row per expense: what (with its note), who paid, amount as paid, amount in the settle currency and each person's share. Pure but for `money`. */
-export function reportRows(event, rates, name, other, format = money) {
+export function reportRows(event, rates, name, other, format = moneyIn(suiteLocale)) {
   const rows = [];
   for (const x of event.expenses) {
     const rate = rateOf(x, rates, event.currency);
@@ -23,11 +24,13 @@ export function reportRows(event, rates, name, other, format = money) {
   return rows;
 }
 
-export function printEvent(event, rates) {
+export function printEvent(original, rates) {
+  const { t: tl, locale } = original.lang ? forLang(original.lang) : { t, locale: suiteLocale };
+  const money = moneyIn(locale), event = inLanguage(original, original.lang);
   const cur = event.currency, other = tl("other"), name = (id) => event.people.find((p) => p.id === id)?.name || "?";
   const { net } = balances(event, rates, cur), paidTot = paidTotals(event, rates, cur), shares = shareTotals(event, rates, cur), acts = byActivity(event, rates, cur, other);
   const total = Object.values(acts).reduce((a, b) => a + b, 0), tx = settle(net);
-  const rows = reportRows(event, rates, name, other), groups = Object.entries(acts).sort((a, b) => b[1] - a[1]);
+  const rows = reportRows(event, rates, name, other, money), groups = Object.entries(acts).sort((a, b) => b[1] - a[1]);
   const foreign = [...new Set(event.expenses.map((x) => x.currency))].filter((c) => c !== cur && rates?.[c]);
   const head = [tl("what"), tl("paidBy"), tl("asPaid"), tl("amountIn", { currency: cur }), ...event.people.map((p) => p.name)], num = [2, 3, ...event.people.map((_, i) => i + 4)];
   const percent = (v) => new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1 }).format(total ? v / total : 0);
