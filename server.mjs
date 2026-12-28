@@ -6,6 +6,7 @@ import { stat, readdir } from "node:fs/promises";
 import { demoState } from "./js/demo.mjs";
 import { getRates } from "./lib/rates.mjs";
 import { shield } from "../../shared/node/guard.mjs";
+import { suitePort } from "../../shared/node/suites.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { send, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
 import { profileRoutes } from "../../shared/node/profile-routes.mjs";
@@ -34,7 +35,7 @@ async function listProfiles() {
   const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
   return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
 }
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
+const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || suitePort("personal");   // the Personal suite's port (one port per suite)
 const HEADER = "x-splitter-app";
 // The example profile "jane-doe" (a made-up trip) is written once, so there is always something to look at and to photograph.
 (async () => {

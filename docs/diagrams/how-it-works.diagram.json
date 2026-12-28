@@ -1,6 +1,6 @@
 {
   "title": "Expense Splitter: how it works",
-  "subtitle": "Served by the Personal suite on 127.0.0.1:8780; data stays on this PC",
+  "subtitle": "Served by the Personal suite on localhost; data stays on this PC",
   "alt": "Expense Splitter: how it works",
   "columns": [
     {
