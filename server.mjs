@@ -1,4 +1,5 @@
 // Splitter: local server. Serves the page and keeps one JSON file in the userdata folder next to the repo (PersonalSuite/splitter; optional server copy).
+import { PROFILE_RE } from "../../shared/node/profile-store.mjs";
 import { existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -22,7 +23,6 @@ const OLD = [join(DATA, "..", "reiskas"), ...(!process.env.MSC_DATA_ROOT && proc
 if (adoptOld(DATA, OLD)) console.log("Splitter: copied the data from the old Reiskas folder");
 const STORE = { suite: "PersonalSuite", app: "splitter", dir: DATA }; startMirror(STORE);
 // Profiles: "main" is splitter.json (as before); every other profile is its own folder profiles/<name>/splitter.json.
-const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 const { fileOf, readData, writeData } = createStore(DATA);
 /** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
 const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
