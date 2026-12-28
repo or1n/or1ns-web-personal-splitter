@@ -16,17 +16,13 @@
 
 Screenshots use the built-in demo profile `jane-doe`; dark theme.
 
-<details>
-<summary><b>More screenshots (2)</b></summary>
-<br>
+### More screenshots
 
 Wide screens: the same page at 1440 and 3840 wide.
 
 <img src="docs/screenshots/splitter-1440.png" width="900" alt="Expense Splitter">
 
 <img src="docs/screenshots/splitter-3840.png" width="900" alt="Expense Splitter">
-
-</details>
 
 ## Features
 
@@ -43,39 +39,33 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **PDF for the others** | Totals, who pays whom and every expense per activity, on A4. |
 | **Profiles** | Each profile keeps its own events. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`). |
 
-<details>
-<summary><b>Feature screenshots (7)</b></summary>
-<br>
+### Feature screenshots
 
-**Event and people**
-
-<img src="docs/screenshots/f1-event-people.png" width="900" alt="Event and people">
-
-**Currencies**
-
-<img src="docs/screenshots/f2-currencies.png" width="900" alt="Currencies">
+<table>
+<tr>
+<td valign="top"><b>Event and people</b><br><br><img src="docs/screenshots/f1-event-people.png" width="400" alt="Event and people"></td>
+<td valign="top"><b>Currencies</b><br><br><img src="docs/screenshots/f2-currencies.png" width="400" alt="Currencies"></td>
+</tr>
+</table>
 
 **Add an expense**
 
-<img src="docs/screenshots/f3-add-expense.png" width="900" alt="Add an expense">
+<img src="docs/screenshots/f3-add-expense.png" width="799" alt="Add an expense">
 
 **Expenses**
 
-<img src="docs/screenshots/f4-expenses.png" width="900" alt="Expenses">
+<img src="docs/screenshots/f4-expenses.png" width="799" alt="Expenses">
 
-**Who owes what**
-
-<img src="docs/screenshots/f5-who-owes.png" width="900" alt="Who owes what">
-
-**Settle up**
-
-<img src="docs/screenshots/f6-settle-up.png" width="900" alt="Settle up">
+<table>
+<tr>
+<td valign="top"><b>Who owes what</b><br><br><img src="docs/screenshots/f5-who-owes.png" width="400" alt="Who owes what"></td>
+<td valign="top"><b>Settle up</b><br><br><img src="docs/screenshots/f6-settle-up.png" width="400" alt="Settle up"></td>
+</tr>
+</table>
 
 **By activity**
 
-<img src="docs/screenshots/f7-by-activity.png" width="900" alt="By activity">
-
-</details>
+<img src="docs/screenshots/f7-by-activity.png" width="799" alt="By activity">
 
 ## How it is built
 
@@ -90,9 +80,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; the only outside call is the optional rate lookup, made by the server with currency codes only |
 | **Quality** | `node:test` files next to the code; type check, lint, raw-HTML and secret scan before every release |
 
-<details>
-<summary><b>Coding notes</b></summary>
-<br>
+### Coding notes
 
 - **Exact money.** Amounts are integer cents; splits use the largest-remainder rule so parts always add up. All of it is pure functions in `js/calc.mjs` (`tests/calc.test.mjs`).
 - **The only outside call is made by the server**, not by the page: the rate lookup sends currency codes only. Everything else is local.
@@ -100,8 +88,6 @@ Wide screens: the same page at 1440 and 3840 wide.
 - **Whole-state saves.** The page posts the full state to `/api/state` with the `saved` stamp it read; the server cleans it, writes atomically one at a time and answers 409 if another tab saved first. A daily copy goes to `backups/`; the optional server copy comes from `shared/node/userdir.mjs` (Storage button).
 - **Old data moves over.** On first start a folder from the earlier name (`reiskas`) is copied into the new data folder; nothing is overwritten or removed.
 - **No build step, no packages:** lit-html through `shared/js/view.mjs`, `css/splitter.css` for what shared does not have.
-
-</details>
 
 ## Run
 
