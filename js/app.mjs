@@ -12,6 +12,8 @@ import { t, locale as suiteLocale, forLang } from "./i18n.mjs";
 import { inLanguage, DUTCH_FIELDS } from "./language.mjs";
 import { LANGUAGES } from "/shared/js/i18n.mjs";
 import { segmented } from "/shared/js/segmented.mjs";
+import { tileView } from "/shared/js/parts.mjs";
+import { hubNames } from "/shared/js/hub-names.mjs";
 import { statusOf, listSplits, lastDay, VIEWS } from "./splits.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
@@ -98,15 +100,14 @@ function render() {
   </div></section>`;
   const example = profile === "jane-doe" ? html`<section class="ui-card ui-card--pad"><p>${tl("exampleProfile")} <button class="btn btn--sm" id="own" type="button">${tl("startMyOwn")}</button></p></section>` : "";
   const rows = listSplits(S.events, { view, q: search });
-  const list = html`<section class="ui-card ui-card--pad"><h2>${tl("yourSplits")} <span class="muted small">${S.events.length}</span></h2>
-    <div class="cluster cluster--end">
+  const list = tile("splits", 1, html`${tl("yourSplits")} <span class="muted small">${S.events.length}</span>`, tl("splitsSub"), html`<div class="cluster cluster--end">
       ${segmented({ label: tl("showSplits"), value: view, options: VIEWS.map((id) => { const text = ({ current: tl("view_current"), open: tl("view_open"), paid: tl("view_paid"), archived: tl("view_archived") })[id]; return { value: id, text, title: text }; }), onChange: (next) => { view = next; localStorage.setItem("splitter.view", next); render(); } })}
       <label class="field">${tl("search")} <input id="ev-q" type="search" maxlength="60" .value=${live(search)} @input=${(x) => { search = x.target.value; render(); }}></label>
       <button class="btn" id="ev-new" type="button">${tl("newSplit")}</button>
     </div>
     <div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("eventOrTrip")}</th><th>${tl("date")}</th><th>${tl("people")}</th><th class="num">${tl("total")}</th><th>${tl("state")}</th><th></th></tr></thead><tbody>
       ${rows.length ? repeat(rows, (x) => x.id, (x) => html`<tr><td data-no-translate>${x.name}</td><td data-no-translate>${lastDay(x)}</td><td data-no-translate>${x.people.map((p) => p.name).join(", ")}</td><td class="num">${money(totalOf(x), x.currency)}</td><td>${statusChip(x)}</td><td>${x.id === cur ? html`<span class="muted small">${tl("shownBelow")}</span>` : html`<button class="btn btn--ghost btn--sm" type="button" @click=${() => { pick(x.id); render(); }}>${tl("open")}</button>`}</td></tr>`) : html`<tr><td colspan="6" class="muted">${tl("nothingYet")}</td></tr>`}
-    </tbody></table></div></section>`;
+    </tbody></table></div>`);
   if (!e) { draw(html`${example}${list}${top}<section class="ui-card ui-card--pad"><p>${tl("makeAnEventAHoliday")}</p></section>`, app); bindTop(); return; }
   const rates = effRates(e), { net, missing, invalid } = balances(e, rates, e.currency), tx = settle(net), shares = shareTotals(e, rates, e.currency), acts = byActivity(v, rates, e.currency, tl("other"));
   const person = (id) => e.people.find((p) => p.id === id)?.name || "?";
@@ -117,14 +118,13 @@ function render() {
   const actRows = Object.entries(acts).sort((a, b) => b[1] - a[1]);
   draw(html`${example}${list}${top}
   <div class="grid2">
-    <section class="ui-card ui-card--pad"><h2>${tl("people")}</h2>
+    ${tile("people", 2, tl("people"), tl("peopleSub"), html`
       <div class="cluster cluster--end">${repeat(e.people, (p) => p.id, (p) => html`<span class="chip chip--pill chip--tag"><span data-no-translate>${p.name}</span><button type="button" data-rm-person=${p.id} aria-label=${tl("removeName", { name: p.name })}>×</button></span>`)}</div>
       <form id="f-person" class="cluster cluster--end"><label class="field">${tl("addAPerson")} <input id="p-name" maxlength="40" required></label><button class="btn" type="submit">${tl("add")}</button></form>
-      <h2>${tl("sources")}</h2><p class="small muted">${tl("whereTheMoneyCameFrom")}</p>
+      <h3>${tl("sources")}</h3><p class="small muted">${tl("whereTheMoneyCameFrom")}</p>
       <div class="cluster cluster--end">${repeat(v.sources, (s) => s.id, (s) => html`<span class="chip chip--pill chip--tag"><span data-no-translate>${s.name}</span><button type="button" data-rm-source=${s.id} aria-label=${tl("removeName", { name: s.name })}>×</button></span>`)}</div>
-      <form id="f-source" class="cluster cluster--end"><label class="field">${tl("addASource")} <input id="s-name" maxlength="40" required></label><button class="btn" type="submit">${tl("add")}</button></form>
-    </section>
-    <section class="ui-card ui-card--pad"><h2>${tl("currencyAndExchangeRates")}</h2>
+      <form id="f-source" class="cluster cluster--end"><label class="field">${tl("addASource")} <input id="s-name" maxlength="40" required></label><button class="btn" type="submit">${tl("add")}</button></form>`)}
+    ${tile("currency", 3, tl("currencyAndExchangeRates"), tl("currencySub"), html`
       <label class="field">${tl("settleIn")} <input id="e-cur" list="cur-list" .value=${live(e.currency)} maxlength="3" ${sty("width:6rem;text-transform:uppercase")}></label>
       <datalist id="cur-list">${CURRENCIES.map((c) => html`<option>${c}</option>`)}</datalist>
       <p class="small muted">${tl("n1UnitOfTheCurrency")} ${e.currency}${tl("typeYourOwnRateWhat")}</p>
@@ -134,24 +134,30 @@ function render() {
       <button class="btn btn--ghost" id="rates-get" type="button" ?disabled=${gettingRates} aria-busy=${gettingRates ? "true" : "false"} title="${tl("asksApiFrankfurterAppEuropean")}">${gettingRates ? tl("gettingRates") : tl("getTodaySRates")}</button>` : html`<p class="muted">${tl("everyExpenseIsIn")} ${e.currency}.</p>`}
       <p class="small muted" role="status">${rateNote}</p>
       ${missing.length ? html`<p class="msg msg--bad">${missing.length} ${tl("expenseSHaveNoRate")}</p>` : ""}
-      ${invalid.length ? html`<p class="msg msg--bad">${invalid.length} ${tl("expenseSUnbalanced")} <span data-no-translate>${invalid.map((x) => v.expenses.find((y) => y.id === x.id)?.title || x.title).join(", ")}</span></p>` : ""}
-    </section>
+      ${invalid.length ? html`<p class="msg msg--bad">${invalid.length} ${tl("expenseSUnbalanced")} <span data-no-translate>${invalid.map((x) => v.expenses.find((y) => y.id === x.id)?.title || x.title).join(", ")}</span></p>` : ""}`)}
   </div>
-  <section class="ui-card ui-card--pad"><h2>${edit ? tl("changeTheExpense") : tl("addAnExpense")}</h2>${repeat([formKey], (k) => k, () => formView(e))}<p class=${"msg " + (msg ? "msg--bad" : "")} id="f-msg" role="alert">${msg}</p></section>
-  <section class="ui-card ui-card--pad"><h2>${tl("expenses")} <span class="muted small">${e.expenses.length} · ${money(total, e.currency)}</span></h2><div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("date")}</th><th>${tl("what")}</th><th>${tl("activity")}</th><th>${tl("source")}</th><th>${tl("paidBy")}</th><th class="num">${tl("amount")}</th><th class="num">${tl("inCurrency", { cur: e.currency })}</th><th></th></tr></thead><tbody>
+  ${tile("add", 4, edit ? tl("changeTheExpense") : tl("addAnExpense"), tl("expenseSub"), html`${repeat([formKey], (k) => k, () => formView(e))}<p class=${"msg " + (msg ? "msg--bad" : "")} id="f-msg" role="alert">${msg}</p>`)}
+  ${tile("expenses", 5, html`${tl("expenses")} <span class="muted small">${e.expenses.length} · ${money(total, e.currency)}</span>`, tl("expensesSub", { cur: e.currency }), html`<div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("date")}</th><th>${tl("what")}</th><th>${tl("activity")}</th><th>${tl("source")}</th><th>${tl("paidBy")}</th><th class="num">${tl("amount")}</th><th class="num">${tl("inCurrency", { cur: e.currency })}</th><th></th></tr></thead><tbody>
     ${sorted.length ? repeat(sorted, (x) => x.id, (x) => { const r = rateOf(x, rates, e.currency); return html`<tr><td data-no-translate>${x.date}</td><td data-no-translate>${x.title}</td><td data-no-translate>${x.activity}</td><td data-no-translate>${v.sources.find((s) => s.id === x.source)?.name || ""}</td><td data-no-translate>${typeof x.paidBy === "string" ? person(x.paidBy) : Object.keys(x.paidBy).map(person).join(", ")}</td><td class="num">${money(cents(x.amount), x.currency)}</td><td class="num">${unbalanced(x) ? html`<span class="neg">${tl("doesNotAddUp")}</span>` : r == null ? html`<span class="neg">${tl("noRate")}</span>` : money(Math.round(cents(x.amount) * r), e.currency)}</td><td><button class="btn btn--ghost btn--sm" data-edit=${x.id} type="button">${tl("edit")}</button> <button class="btn btn--ghost btn--sm" data-del=${x.id} type="button">${tl("delete")}</button></td></tr>`; }) : html`<tr><td colspan="8" class="muted">${tl("noExpensesYet")}</td></tr>`}
-  </tbody></table></div></section>
+  </tbody></table></div>`)}
   <div class="grid2">
-    <section class="ui-card ui-card--pad"><h2>${tl("whoOwesWhat")}</h2><div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("person")}</th><th class="num">${tl("paid")}</th><th class="num">${tl("theirShare")}</th><th class="num">${tl("balance")}</th></tr></thead><tbody>
+    ${tile("owes", 6, tl("whoOwesWhat"), tl("owesSub"), html`<div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("person")}</th><th class="num">${tl("paid")}</th><th class="num">${tl("theirShare")}</th><th class="num">${tl("balance")}</th></tr></thead><tbody>
       ${e.people.map((p) => html`<tr><td data-no-translate>${p.name}</td><td class="num">${money(paidTot[p.id] || 0, e.currency)}</td><td class="num">${money(shares[p.id] || 0, e.currency)}</td><td class=${"num " + ((net[p.id] || 0) >= 0 ? "pos" : "neg")}>${money(net[p.id] || 0, e.currency)}</td></tr>`)}
-    </tbody></table></div></section>
-    <section class="ui-card ui-card--pad"><h2>${tl("settleUp")}</h2>${tx.length ? html`<ul>${tx.map((t) => html`<li><strong data-no-translate>${person(t.from)}</strong> ${tl("pays")} <strong data-no-translate>${person(t.to)}</strong> ${money(t.cents, e.currency)}</li>`)}</ul><p class="small muted">${tx.length} ${tl("paymentSSettleEverything")}</p>` : html`<p class="muted">${tl("everyoneIsEven")}</p>`}
-      ${repeat([e.id + e.currency], (k) => k, () => html`<div class="cluster cluster--end"><label class="field">${tl("showInAnotherCurrency")} <input id="x-cur" list="cur-list" maxlength="3" ${sty("width:6rem;text-transform:uppercase")} placeholder="USD"></label><label class="field">1 ${e.currency} = <input id="x-rate" type="number" step="any" min="0" ${sty("width:8rem")}></label></div>`)}<div id="x-out" class="small" data-no-translate></div></section>
+    </tbody></table></div>`)}
+    ${tile("settle", 7, tl("settleUp"), tl("settleSub"), html`${tx.length ? html`<ul>${tx.map((t) => html`<li><strong data-no-translate>${person(t.from)}</strong> ${tl("pays")} <strong data-no-translate>${person(t.to)}</strong> ${money(t.cents, e.currency)}</li>`)}</ul><p class="small muted">${tx.length} ${tl("paymentSSettleEverything")}</p><button class="btn btn--ghost btn--sm" type="button" @click=${() => copyPayments(e, tx, person)}>${tl("copyPayments")}</button>` : html`<p class="muted">${tl("everyoneIsEven")}</p>`}
+      ${repeat([e.id + e.currency], (k) => k, () => html`<div class="cluster cluster--end"><label class="field">${tl("showInAnotherCurrency")} <input id="x-cur" list="cur-list" maxlength="3" ${sty("width:6rem;text-transform:uppercase")} placeholder="USD"></label><label class="field">1 ${e.currency} = <input id="x-rate" type="number" step="any" min="0" ${sty("width:8rem")}></label></div>`)}<div id="x-out" class="small" data-no-translate></div>`)}
   </div>
-  <section class="ui-card ui-card--pad"><h2>${tl("byActivity")}</h2><div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("activity")}</th><th class="num">${tl("total")}</th><th class="num">${tl("share")}</th></tr></thead><tbody>${actRows.length ? actRows.map(([k, v]) => html`<tr><td data-no-translate>${k}</td><td class="num">${money(v, e.currency)}</td><td class="num">${total ? Math.round((v / total) * 100) : 0}%</td></tr>`) : html`<tr><td colspan="3" class="muted">${tl("nothingYet")}</td></tr>`}</tbody></table></div></section>`, app);
+  ${tile("activity", 8, tl("byActivity"), tl("activitySub"), html`<div class="table-wrap"><table class="ui-table"><thead><tr><th>${tl("activity")}</th><th class="num">${tl("total")}</th><th class="num">${tl("share")}</th></tr></thead><tbody>${actRows.length ? actRows.map(([k, v]) => html`<tr><td data-no-translate>${k}</td><td class="num">${money(v, e.currency)}</td><td class="num">${total ? Math.round((v / total) * 100) : 0}%</td></tr>`) : html`<tr><td colspan="3" class="muted">${tl("nothingYet")}</td></tr>`}</tbody></table></div>`)}`, app);
   bindTop(); bindEvent(e);
 }
 
+// every section is the shared tile: header with a line under it, foldable, and arrangeable under a fixed name
+const tile = (name, tone, title, sub, body) => tileView(title, body, { sub, bentoId: name, cls: `ui-head-tone ui-tone--${tone}` });
+// the list of payments as plain text, to paste into a message to the others
+async function copyPayments(e, payments, person) {
+  const text = [e.name, ...payments.map((p) => `${person(p.from)} ${tl("pays")} ${person(p.to)} ${money(p.cents, e.currency)}`)].join("\n");
+  try { await navigator.clipboard.writeText(text); toast(tl("copied")); } catch { toast(tl("couldNotCopy"), { tone: "warn" }); }
+}
 const totalOf = (x) => Object.values(byActivity(x, effRates(x), x.currency, "")).reduce((sum, v) => sum + v, 0);
 function statusChip(e) {
   const state = statusOf(e);
@@ -165,7 +171,7 @@ function formView(e) {
   const payers = typeof x?.paidBy === "object" ? x.paidBy : null;
   return html`<form id="f-exp">
     <div class="cluster cluster--end">
-      <label class="field">${tl("what")} <input name="title" required maxlength="120" .value=${x?.title || ""}></label>
+      <label class="field">${tl("what")} <input name="title" list="hub-parties" required maxlength="120" .value=${x?.title || ""}></label>
       <label class="field">${tl("date")} <input name="date" type="date" .value=${x?.date || localDate()}></label>
       <label class="field">${tl("activity")} <input name="activity" list="act-list" maxlength="60" .value=${x?.activity || ""} placeholder="${tl("dinnerHotelDay3")}"></label>
       <datalist id="act-list" data-no-translate>${[...new Set(e.expenses.map((y) => y.activity).filter(Boolean))].map((a) => html`<option>${a}</option>`)}</datalist>
@@ -274,6 +280,6 @@ function bindEvent(e) {
   $("#x-rate").oninput = conv; $("#x-cur").oninput = conv; conv();
 }
 
-initFeedback(); drawProfiles();
+initFeedback(); drawProfiles(); hubNames(() => profile);
 { const ld = startLoad({ label: "Splitter" }); ld.step(tl("readingEvents"), 0, 1, tl("serverReading"));
   load().then(() => ld.done()).catch((e) => { ld.fail(e); status("Error: " + e.message); showPageError(e, { message: tl("couldNotLoadYourEvents") }); }); }

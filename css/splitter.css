@@ -1,6 +1,6 @@
 /* Splitter: only what is its own; tables, forms, tiles and badges come from the shared design system. */
 .stack-lg { display: grid; gap: var(--space-3, 1rem); padding: var(--space-3, 1rem); min-width: 0; }
-.grid2 { display: grid; gap: var(--space-3, 1rem); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.grid2 { display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
 .people-grid { display: grid; gap: .35rem; grid-template-columns: auto 1fr 7rem; align-items: center; }
 .pos { color: var(--good, #2a7); } .neg { color: var(--bad, #c44); }
 .msg { min-height: 1.2em; }

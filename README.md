@@ -43,29 +43,29 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 <table>
 <tr>
-<td valign="top"><b>Event and people</b><br><br><img src="docs/screenshots/f1-event-people.png" width="400" alt="Event and people"></td>
-<td valign="top"><b>Currencies</b><br><br><img src="docs/screenshots/f2-currencies.png" width="400" alt="Currencies"></td>
+<td valign="top"><b>Event and people</b><br><br><img src="docs/screenshots/f1-event-people.png" width="358" alt="Event and people"></td>
+<td valign="top"><b>Currencies</b><br><br><img src="docs/screenshots/f2-currencies.png" width="358" alt="Currencies"></td>
 </tr>
 </table>
 
 **Add an expense**
 
-<img src="docs/screenshots/f3-add-expense.png" width="799" alt="Add an expense">
+<img src="docs/screenshots/f3-add-expense.png" width="716" alt="Add an expense">
 
 **Expenses**
 
-<img src="docs/screenshots/f4-expenses.png" width="799" alt="Expenses">
+<img src="docs/screenshots/f4-expenses.png" width="716" alt="Expenses">
 
 <table>
 <tr>
-<td valign="top"><b>Who owes what</b><br><br><img src="docs/screenshots/f5-who-owes.png" width="400" alt="Who owes what"></td>
-<td valign="top"><b>Settle up</b><br><br><img src="docs/screenshots/f6-settle-up.png" width="400" alt="Settle up"></td>
+<td valign="top"><b>Who owes what</b><br><br><img src="docs/screenshots/f5-who-owes.png" width="358" alt="Who owes what"></td>
+<td valign="top"><b>Settle up</b><br><br><img src="docs/screenshots/f6-settle-up.png" width="358" alt="Settle up"></td>
 </tr>
 </table>
 
 **By activity**
 
-<img src="docs/screenshots/f7-by-activity.png" width="799" alt="By activity">
+<img src="docs/screenshots/f7-by-activity.png" width="716" alt="By activity">
 
 ## How it is built
 
