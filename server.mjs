@@ -1,4 +1,6 @@
 // Splitter: local server. Serves the page and keeps one JSON file in the userdata folder next to the repo (PersonalSuite/splitter; optional server copy).
+import { chosenProfile } from "../../shared/node/active-profile.mjs";
+import { dirname } from "node:path";
 import { PROFILE_RE } from "../../shared/node/profile-store.mjs";
 import { existsSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -25,7 +27,7 @@ const STORE = { suite: "PersonalSuite", app: "splitter", dir: DATA }; startMirro
 // Profiles: "main" is splitter.json (as before); every other profile is its own folder profiles/<name>/splitter.json.
 const { fileOf, readData, writeData } = createStore(DATA);
 /** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
-const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
+const defaultProfile = () => chosenProfile(dirname(DATA)) ?? (existsSync(fileOf("main")) ? "main" : "jane-doe");
 function profileOf(url) {
   const p = url.searchParams.get("profile") || defaultProfile();
   if (!PROFILE_RE.test(p)) throw Object.assign(new Error("Bad profile name (a to z, 0 to 9 and dashes)"), { status: 400 });
